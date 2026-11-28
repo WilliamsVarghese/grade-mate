@@ -5,7 +5,7 @@ import {
   BookOpen,
   Calendar,
   Settings,
-  Plus
+  Calculator
 } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
 
@@ -73,14 +73,15 @@ export function BottomNav({ onQuickAction }) {
           );
         })}
 
-        {/* Center Quick Action Circular Neon Button */}
+        {/* Center Quick Action Circular Neon Button: Subject Calculator */}
         <button
           type="button"
           onClick={onQuickAction}
           className="w-12 h-12 rounded-full bg-[#9AF04F] hover:bg-[#8DE840] active:scale-95 text-[#0A0D06] flex items-center justify-center shadow-neon-glow transition-transform shrink-0"
-          title="Quick Academic Action"
+          title="Subject Marks Calculator"
+          aria-label="Subject Marks Calculator"
         >
-          <Plus className="w-6 h-6 stroke-[2.5]" />
+          <Calculator className="w-5 h-5 stroke-[2.5]" />
         </button>
 
         {navItems.slice(2).map((item) => {

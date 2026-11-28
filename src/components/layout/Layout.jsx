@@ -35,8 +35,8 @@ export function Layout() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <BottomNav onQuickAction={() => setAddSubjectOpen(true)} />
+      {/* Mobile Bottom Navigation Bar with Subject Calculator */}
+      <BottomNav onQuickAction={() => setCalculatorOpen(true)} />
 
       {/* Quick Marks Calculator Modal */}
       <MarksCalculatorModal

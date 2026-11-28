@@ -87,16 +87,12 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Top Greeting & Academic Institution Chip */}
+      {/* Top Greeting */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#9AF04F]">
               Academic Dashboard
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#9AF04F]" />
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {settings.studentProfile.college}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
