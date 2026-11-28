@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Settings as SettingsIcon,
   User,
@@ -13,9 +14,13 @@ import {
   Laptop,
   Plus,
   Save,
+  LogOut,
+  KeyRound,
+  Sparkles,
 } from 'lucide-react';
 import { useAcademic } from '../context/AcademicContext';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
@@ -25,6 +30,8 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { DEFAULT_GRADE_SCALE } from '../utils/grading';
 
 export function Settings() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const {
     settings,
     updateSettings,
@@ -427,6 +434,59 @@ export function Settings() {
               <p className="text-xs text-slate-500 dark:text-slate-400">High contrast</p>
             </div>
           </button>
+        </div>
+      </Card>
+
+      {/* Account & Session Card */}
+      <Card
+        title="Student Account & Session"
+        subtitle="Manage your GradeMate session and credentials"
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#9AF04F] to-[#9655F5] p-[2px] shrink-0">
+              <div className="w-full h-full rounded-2xl bg-[#0E1017] flex items-center justify-center text-white font-black text-sm">
+                {(user?.name || settings.studentProfile.name).charAt(0)}
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {user?.name || settings.studentProfile.name}
+                </h4>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9AF04F]/15 text-[#9AF04F] inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#9AF04F] animate-pulse" />
+                  Active Session
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {user?.email || 'alex.morgan@sahrdaya.ac.in'} • {user?.studentId || settings.studentProfile.studentId}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <Button
+              variant="dark"
+              size="sm"
+              icon={KeyRound}
+              onClick={() => navigate('/login')}
+              className="flex-1 sm:flex-initial"
+            >
+              Switch Account
+            </Button>
+            <Button
+              variant="dangerOutline"
+              size="sm"
+              icon={LogOut}
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+              className="flex-1 sm:flex-initial"
+            >
+              Sign Out
+            </Button>
+          </div>
         </div>
       </Card>
 

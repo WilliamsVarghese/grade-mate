@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   BookOpen,
@@ -9,11 +9,15 @@ import {
   GraduationCap,
   Sparkles,
   ChevronRight,
-  ArrowUpRight
+  ArrowUpRight,
+  LogOut,
 } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
+import { useAuth } from '../../context/AuthContext';
 
 export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const {
     selectedSemester,
     currentSemesterSubjects,
@@ -23,6 +27,14 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
     notes = [],
     exams = [],
   } = useAcademic();
+
+  const handleLogout = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (mobileOpen) setMobileOpen(false);
+    logout();
+    navigate('/login');
+  };
 
   const navItems = [
     {
@@ -175,28 +187,40 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
           })}
         </div>
 
-        {/* Student Profile Pill at Footer */}
+        {/* Student Profile Pill at Footer with Log Out Action */}
         <div className="p-4 border-t border-slate-200 dark:border-white/[0.06] shrink-0">
-          <NavLink
-            to="/settings"
-            onClick={handleNavClick}
-            className="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.07] border border-slate-200 dark:border-white/[0.05] transition-all group"
-          >
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#9AF04F] to-[#9655F5] p-[2px] shrink-0">
-              <div className="w-full h-full rounded-full bg-[#0E1017] flex items-center justify-center text-white font-bold text-xs">
-                {settings.studentProfile.name.charAt(0)}
+          <div className="flex items-center gap-2">
+            <NavLink
+              to="/settings"
+              onClick={handleNavClick}
+              className="flex-1 flex items-center gap-3 p-2 rounded-2xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.07] border border-slate-200 dark:border-white/[0.05] transition-all group min-w-0"
+              title="Open Settings & Profile"
+            >
+              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#9AF04F] to-[#9655F5] p-[2px] shrink-0">
+                <div className="w-full h-full rounded-full bg-[#0E1017] flex items-center justify-center text-white font-bold text-xs">
+                  {(user?.name || settings.studentProfile.name).charAt(0)}
+                </div>
               </div>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#9AF04F] transition-colors">
-                {settings.studentProfile.name}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {selectedSemester.name} • B.Tech
-              </p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-          </NavLink>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#9AF04F] transition-colors">
+                  {user?.name || settings.studentProfile.name}
+                </p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {user?.studentId || selectedSemester.name}
+                </p>
+              </div>
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-rose-500/10 dark:bg-white/[0.04] dark:hover:bg-rose-500/15 border border-slate-200 dark:border-white/[0.06] hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 flex items-center justify-center shrink-0 transition-all"
+              title="Sign Out / Switch Account"
+              aria-label="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </aside>
     </>
