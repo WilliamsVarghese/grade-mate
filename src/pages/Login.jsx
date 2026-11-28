@@ -7,15 +7,9 @@ import {
   Eye,
   EyeOff,
   User,
-  School,
   ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  KeyRound,
   AlertCircle,
-  HelpCircle,
-  ChevronRight,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
@@ -34,18 +28,15 @@ export function Login() {
   const [error, setError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
 
-  // Sign In Form State
-  const [identifier, setIdentifier] = useState('alex.morgan@sahrdaya.ac.in');
-  const [password, setPassword] = useState('••••••••');
+  // Sign In Form State (clean empty inputs by default)
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
 
   // Sign Up Form State
   const [signupForm, setSignupForm] = useState({
     name: '',
     email: '',
-    studentId: '',
-    department: 'Computer Science and Engineering',
-    semester: 'Semester 5',
     password: '',
     confirmPassword: '',
   });
@@ -56,7 +47,7 @@ export function Login() {
     setInfoMessage('');
 
     if (!identifier.trim()) {
-      setError('Please enter your email or Student ID');
+      setError('Please enter your email or username');
       return;
     }
     if (!password.trim()) {
@@ -98,7 +89,7 @@ export function Login() {
       return;
     }
     if (!signupForm.email.trim()) {
-      setError('Please enter your student email');
+      setError('Please enter your email');
       return;
     }
     if (!signupForm.password) {
@@ -122,7 +113,7 @@ export function Login() {
   };
 
   const handleForgotPassword = () => {
-    setInfoMessage('Password reset link sent to registered college email.');
+    setInfoMessage('Password reset link sent to your registered email.');
     setTimeout(() => setInfoMessage(''), 4000);
   };
 
@@ -148,9 +139,6 @@ export function Login() {
                 PRO
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium hidden sm:block">
-              Sahrdaya Academic Tracker
-            </p>
           </div>
         </Link>
 
@@ -158,7 +146,7 @@ export function Login() {
           to="/"
           className="text-xs sm:text-sm font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all"
         >
-          <span>Skip to Dashboard</span>
+          <span>Dashboard</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </header>
@@ -168,23 +156,18 @@ export function Login() {
         <div className="w-full max-w-md">
           {/* Main Card */}
           <div className="rounded-3xl bg-[#11131B]/90 backdrop-blur-2xl border border-white/[0.1] shadow-card-dark p-6 sm:p-8 relative">
-            
             {/* Ambient accent stripe */}
             <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-[#9AF04F] to-transparent opacity-80" />
 
             {/* Title & Subtitle */}
             <div className="text-center mb-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#9AF04F]/10 border border-[#9AF04F]/20 text-[#9AF04F] text-xs font-bold mb-3">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Autonomous KTU Scheme Portal</span>
-              </div>
               <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {mode === 'signin' ? 'Welcome Back' : 'Create Student Account'}
+                {mode === 'signin' ? 'Welcome Back' : 'Create Account'}
               </h1>
               <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
                 {mode === 'signin'
-                  ? 'Access your grades, internal calculations, and exams'
-                  : 'Start tracking your KTU credits, SGPA & CGPA'}
+                  ? 'Sign in to access your dashboard'
+                  : 'Get started with your academic tracker'}
               </p>
             </div>
 
@@ -216,7 +199,7 @@ export function Login() {
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                New Registration
+                Register
               </button>
             </div>
 
@@ -239,10 +222,10 @@ export function Login() {
             {/* SIGN IN FORM */}
             {mode === 'signin' ? (
               <form onSubmit={handleSignIn} className="space-y-4">
-                {/* Email / Student ID Input */}
+                {/* Email / Username Input */}
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                    College Email or Student ID
+                    Email or Username
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
@@ -252,7 +235,7 @@ export function Login() {
                       type="text"
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="e.g. SCET-CS-22-045 or alex.morgan@sahrdaya.ac.in"
+                      placeholder="Enter your email or username"
                       className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
@@ -281,7 +264,7 @@ export function Login() {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter password"
+                      placeholder="Enter your password"
                       className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl pl-10 pr-11 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
@@ -310,13 +293,9 @@ export function Login() {
                       className="w-4 h-4 rounded bg-[#151824] border-white/20 text-[#9AF04F] focus:ring-[#9AF04F] focus:ring-offset-0 focus:ring-offset-transparent cursor-pointer"
                     />
                     <span className="text-xs font-medium text-slate-300">
-                      Remember this browser
+                      Remember me
                     </span>
                   </label>
-                  <span className="text-[11px] font-medium text-slate-500 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#9AF04F]" />
-                    Encrypted
-                  </span>
                 </div>
 
                 {/* Sign In Button */}
@@ -337,52 +316,30 @@ export function Login() {
                     <div className="w-full border-t border-white/[0.08]" />
                   </div>
                   <span className="relative bg-[#11131B] px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                    Or Quick Access
+                    Or
                   </span>
                 </div>
 
-                {/* One-Click Demo Student Login */}
+                {/* Clean Quick Demo Access Button */}
                 <button
                   type="button"
                   onClick={handleDemoSignIn}
                   disabled={demoLoading}
-                  className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#9AF04F]/10 via-[#9655F5]/10 to-[#9AF04F]/10 hover:from-[#9AF04F]/20 hover:via-[#9655F5]/20 hover:to-[#9AF04F]/20 border border-[#9AF04F]/30 hover:border-[#9AF04F]/60 text-white font-bold text-xs sm:text-sm flex items-center justify-between transition-all group active:scale-[0.98]"
+                  className="w-full py-2.5 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-[#9AF04F]/40 text-slate-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                 >
-                  <div className="flex items-center gap-2.5 text-left">
-                    <div className="w-7 h-7 rounded-xl bg-[#9AF04F] text-[#0A0D06] flex items-center justify-center font-black text-xs shrink-0 shadow-neon-sm">
-                      AM
-                    </div>
-                    <div>
-                      <div className="text-white group-hover:text-[#9AF04F] transition-colors">
-                        One-Click Demo Student
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-medium">
-                        Alex Morgan • Semester 5 • Sahrdaya
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-xs px-2.5 py-1 rounded-full bg-[#9AF04F]/20 text-[#9AF04F] font-bold shrink-0">
-                    {demoLoading ? 'Signing in...' : 'Instant ⚡'}
+                  <span className="w-2 h-2 rounded-full bg-[#9AF04F] shadow-neon-sm" />
+                  <span>
+                    {demoLoading ? 'Signing in...' : 'Sign In as Demo User'}
                   </span>
-                </button>
-
-                {/* College SSO Option */}
-                <button
-                  type="button"
-                  onClick={handleDemoSignIn}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all"
-                >
-                  <School className="w-4 h-4 text-[#9655F5]" />
-                  <span>Sign in with Sahrdaya College SSO</span>
                 </button>
               </form>
             ) : (
               /* REGISTRATION FORM */
-              <form onSubmit={handleSignUp} className="space-y-3.5">
+              <form onSubmit={handleSignUp} className="space-y-4">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Student Full Name
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Full Name
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
@@ -394,17 +351,17 @@ export function Login() {
                       onChange={(e) =>
                         setSignupForm({ ...signupForm, name: e.target.value })
                       }
-                      placeholder="e.g. Alex Morgan"
+                      placeholder="Enter your name"
                       className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
                   </div>
                 </div>
 
-                {/* College Email */}
+                {/* Email */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    College Email Address
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Email Address
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
@@ -416,64 +373,22 @@ export function Login() {
                       onChange={(e) =>
                         setSignupForm({ ...signupForm, email: e.target.value })
                       }
-                      placeholder="name@sahrdaya.ac.in"
+                      placeholder="name@example.com"
                       className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
                   </div>
                 </div>
 
-                {/* Student ID & Semester Row */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      KTU Reg. No.
-                    </label>
-                    <input
-                      type="text"
-                      value={signupForm.studentId}
-                      onChange={(e) =>
-                        setSignupForm({
-                          ...signupForm,
-                          studentId: e.target.value,
-                        })
-                      }
-                      placeholder="SCET-CS-22-XXX"
-                      className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      Current Semester
-                    </label>
-                    <select
-                      value={signupForm.semester}
-                      onChange={(e) =>
-                        setSignupForm({
-                          ...signupForm,
-                          semester: e.target.value,
-                        })
-                      }
-                      className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl px-3 py-2.5 text-xs text-white outline-none transition-all"
-                    >
-                      <option value="Semester 1">Semester 1</option>
-                      <option value="Semester 2">Semester 2</option>
-                      <option value="Semester 3">Semester 3</option>
-                      <option value="Semester 4">Semester 4</option>
-                      <option value="Semester 5">Semester 5</option>
-                      <option value="Semester 6">Semester 6</option>
-                      <option value="Semester 7">Semester 7</option>
-                      <option value="Semester 8">Semester 8</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Password Row */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      Password
-                    </label>
+                {/* Password */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                      <Lock className="w-4 h-4" />
+                    </div>
                     <input
                       type="password"
                       value={signupForm.password}
@@ -483,15 +398,22 @@ export function Login() {
                           password: e.target.value,
                         })
                       }
-                      placeholder="Create password"
-                      className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                      placeholder="Create a password"
+                      className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      Confirm
-                    </label>
+                </div>
+
+                {/* Confirm Password */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                      <Lock className="w-4 h-4" />
+                    </div>
                     <input
                       type="password"
                       value={signupForm.confirmPassword}
@@ -501,8 +423,8 @@ export function Login() {
                           confirmPassword: e.target.value,
                         })
                       }
-                      placeholder="Confirm password"
-                      className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 outline-none transition-all"
+                      placeholder="Confirm your password"
+                      className="w-full bg-[#151824] border border-white/[0.08] focus:border-[#9AF04F] focus:ring-1 focus:ring-[#9AF04F] rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all"
                       required
                     />
                   </div>
@@ -514,27 +436,20 @@ export function Login() {
                   variant="neon"
                   size="lg"
                   loading={loading}
-                  className="w-full mt-3"
+                  className="w-full mt-2"
                 >
                   <span>Create Account</span>
-                  <CheckCircle2 className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" />
                 </Button>
               </form>
             )}
-
-            {/* Footer Notice */}
-            <div className="mt-6 pt-5 border-t border-white/[0.08] text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-              <span>Sahrdaya Autonomous KTU Regulation 2023</span>
-              <span>•</span>
-              <span className="text-[#9AF04F]">GradeMate PRO</span>
-            </div>
           </div>
         </div>
       </main>
 
-      {/* Page Footer */}
+      {/* Clean Page Footer */}
       <footer className="relative z-10 py-4 px-4 text-center text-xs text-slate-600">
-        <p>© 2026 GradeMate — Sahrdaya College of Engineering & Technology.</p>
+        <p>© 2026 GradeMate. All rights reserved.</p>
       </footer>
     </div>
   );

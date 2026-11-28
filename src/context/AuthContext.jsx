@@ -6,9 +6,9 @@ const AUTH_STORAGE_KEY = 'grademate_auth_user_v1';
 
 export const DEFAULT_USER = {
   name: 'Alex Morgan',
-  email: 'alex.morgan@sahrdaya.ac.in',
-  studentId: 'SCET-CS-22-045',
-  college: 'Sahrdaya College of Engineering & Technology',
+  email: 'alex.morgan@grademate.app',
+  studentId: 'STU-2024-045',
+  college: '',
   department: 'Computer Science and Engineering',
   currentSemester: 'Semester 5',
   academicYear: '2024–2025',
@@ -83,10 +83,10 @@ export function AuthProvider({ children }) {
 
     const newUser = {
       name: formData.name || 'Student',
-      email: formData.email || 'student@sahrdaya.ac.in',
-      studentId: formData.studentId || 'SCET-2026-001',
-      college: formData.college || 'Sahrdaya College of Engineering & Technology',
-      department: formData.department || 'Computer Science and Engineering',
+      email: formData.email || 'student@grademate.app',
+      studentId: formData.studentId || 'STU-2026-001',
+      college: formData.college || '',
+      department: formData.department || 'Computer Science',
       currentSemester: formData.semester || 'Semester 5',
       academicYear: '2024–2025',
       role: 'Student',

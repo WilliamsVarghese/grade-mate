@@ -460,7 +460,7 @@ export function Settings() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {user?.email || 'alex.morgan@sahrdaya.ac.in'} • {user?.studentId || settings.studentProfile.studentId}
+                {user?.email || 'alex.morgan@grademate.app'} • {user?.studentId || settings.studentProfile.studentId}
               </p>
             </div>
           </div>
