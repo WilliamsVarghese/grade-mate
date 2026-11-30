@@ -17,6 +17,7 @@ import {
   Clock,
   Layers,
   ChevronRight,
+  ChevronDown,
   AlertCircle
 } from 'lucide-react';
 import { useAcademic } from '../context/AcademicContext';
@@ -118,36 +119,8 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* QUICK SEMESTER SWITCHER PILL BAR */}
-      <div className="p-1.5 rounded-2xl bg-white dark:bg-[#11131B] border border-slate-200 dark:border-white/[0.08] shadow-sm dark:shadow-card-dark flex items-center gap-1 overflow-x-auto custom-scrollbar">
-        {semesters.map((sem) => {
-          const isActive = sem.id === selectedSemesterId;
-          const semMetric = allSemestersSGPA.find(s => s.id === sem.id);
-          return (
-            <button
-              key={sem.id}
-              type="button"
-              onClick={() => setSelectedSemesterId(sem.id)}
-              className={`flex-1 min-w-[95px] py-2 px-3 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 ${
-                isActive
-                  ? 'bg-[#9AF04F] text-[#0A0D06] shadow-neon-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05]'
-              }`}
-            >
-              <div className="flex items-center gap-1.5">
-                <span>{sem.name}</span>
-                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#0A0D06]" />}
-              </div>
-              <span className={`text-[10px] font-mono ${isActive ? 'text-[#0A0D06]/80' : 'text-slate-400 dark:text-slate-500'}`}>
-                {semMetric?.isEvaluated ? `${semMetric.sgpa} SGPA` : `${semMetric?.subjectsCount || 0} courses`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 1. HERO CARD: Account Balance → Current CGPA & Active Semester SGPA */}
-      <div className="relative rounded-3xl bg-[#9AF04F] text-[#0A0D06] p-6 sm:p-8 shadow-neon-glow overflow-hidden transition-all duration-300 hover:scale-[1.01] animate-subtle-float animate-neon-pulse">
+      {/* 1. HERO CARD: Academic Standing, CGPA, Credits & Curriculum Streams (Semester, Minor, Elective, Open Elective) */}
+      <div className="relative rounded-3xl bg-[#9AF04F] text-[#0A0D06] p-6 sm:p-8 shadow-neon-glow overflow-hidden transition-all duration-300 hover:scale-[1.005] animate-subtle-float animate-neon-pulse">
         {/* Subtle decorative curved background overlay with gentle organic motion */}
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white/25 blur-2xl pointer-events-none animate-orb-float-1" />
         <div className="absolute bottom-0 right-1/4 -mb-12 w-48 h-48 rounded-full bg-[#84cc16]/40 blur-xl pointer-events-none animate-orb-float-2" />
@@ -155,15 +128,31 @@ export function Dashboard() {
         {/* Animated sheen glare sweeping smoothly across */}
         <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-card-shimmer" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-4">
+        <div className="relative z-10 space-y-6">
+          {/* Top Row: Academic Standing Badge + Semester Dropdown Selector + Honours Status */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="text-xs font-black uppercase tracking-wider text-[#0A0D06]/80 px-3 py-1 rounded-full bg-black/10">
                 Academic Standing • Cumulative CGPA
               </span>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-black text-[#9AF04F] inline-flex items-center gap-1 shadow-sm">
-                <Sparkles className="w-3.5 h-3.5" /> {selectedSemester.name} Active
-              </span>
+
+              {/* Semester Selector Pill Dropdown */}
+              <div className="relative inline-flex items-center">
+                <select
+                  value={selectedSemesterId}
+                  onChange={(e) => setSelectedSemesterId(e.target.value)}
+                  className="appearance-none bg-black text-[#9AF04F] text-xs font-black px-3.5 py-1.5 pr-8 rounded-full cursor-pointer focus:outline-none shadow-sm hover:bg-black/90 transition-colors"
+                  title="Switch Active Semester"
+                >
+                  {semesters.map((sem) => (
+                    <option key={sem.id} value={sem.id} className="bg-[#121420] text-white font-bold">
+                      {sem.name} {sem.id === selectedSemesterId ? '★ Active' : ''}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-[#9AF04F] absolute right-3 pointer-events-none stroke-[2.5]" />
+              </div>
+
               {cumulativeCGPA.isIncomplete ? (
                 <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-900/20 text-amber-900 border border-amber-900/30 flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" /> Data Incomplete: {cumulativeCGPA.missingPriorSemesters.join(', ')} pending
@@ -175,61 +164,139 @@ export function Dashboard() {
               )}
             </div>
 
-            {/* Giant CGPA Display */}
-            <div className="flex items-baseline gap-3">
-              <span className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-[#0A0D06] leading-none">
-                {cumulativeCGPA.cgpa > 0 ? cumulativeCGPA.cgpa : '—'}
-              </span>
-              <span className="text-xl sm:text-2xl font-bold text-[#0A0D06]/60">
-                / 10.0 CGPA
-              </span>
-            </div>
+            {/* Quick Transfers / Actions on Hero */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setAddSubjectModalOpen(true)}
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
+                  title={`Add Course to ${selectedSemester.name}`}
+                >
+                  <Plus className="w-5 h-5 stroke-[2.5]" />
+                </button>
+                <span className="text-[10px] font-bold text-[#0A0D06]">Add Course</span>
+              </div>
 
-            <div className="flex items-center gap-4 text-xs sm:text-sm font-semibold text-[#0A0D06]/80 flex-wrap">
-              <span>{selectedSemester.name} SGPA: <strong>{currentSemesterSGPA.sgpa > 0 ? currentSemesterSGPA.sgpa : 'Awaiting Marks'}</strong></span>
-              <span>•</span>
-              <span>Semester Credits: <strong>{currentSemesterSGPA.totalCredits}</strong></span>
-              <span>•</span>
-              <span>Total Earned: <strong>{completedCredits} / {targetCredits} Credits</strong> ({creditsPercentage}%)</span>
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => openCalculator('internal')}
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
+                  title="Internal Assessment Calculator"
+                >
+                  <Calculator className="w-5 h-5 stroke-[2.5]" />
+                </button>
+                <span className="text-[10px] font-bold text-[#0A0D06]">Internal Calc</span>
+              </div>
+
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => navigate('/calendar')}
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
+                  title="Academic Calendar"
+                >
+                  <Calendar className="w-5 h-5 stroke-[2.5]" />
+                </button>
+                <span className="text-[10px] font-bold text-[#0A0D06]">Calendar</span>
+              </div>
             </div>
           </div>
 
-          {/* Quick Transfers / Actions on Hero */}
-          <div className="flex items-center gap-3 self-start md:self-auto shrink-0">
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setAddSubjectModalOpen(true)}
-                className="w-12 h-12 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
-                title={`Add Course to ${selectedSemester.name}`}
-              >
-                <Plus className="w-5 h-5 stroke-[2.5]" />
-              </button>
-              <span className="text-[11px] font-bold text-[#0A0D06]">Add Course</span>
+          {/* Middle Row: Giant CGPA & Credits Metrics */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-black uppercase tracking-wider text-[#0A0D06]/75 block mb-1">
+                Current Cumulative CGPA
+              </span>
+              <div className="flex items-baseline gap-3">
+                <span className="text-5xl sm:text-6xl font-black tracking-tight text-[#0A0D06] leading-none">
+                  {cumulativeCGPA.cgpa > 0 ? cumulativeCGPA.cgpa : '—'}
+                </span>
+                <span className="text-xl sm:text-2xl font-bold text-[#0A0D06]/70">
+                  / 10.0 CGPA
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => openCalculator('internal')}
-                className="w-12 h-12 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
-                title="Internal Assessment Calculator"
-              >
-                <Calculator className="w-5 h-5 stroke-[2.5]" />
-              </button>
-              <span className="text-[11px] font-bold text-[#0A0D06]">Internal Calc</span>
+            <div className="flex items-center gap-2.5 flex-wrap text-xs font-bold text-[#0A0D06]">
+              <span className="px-3 py-1.5 rounded-xl bg-black/10">
+                Total Credits: <strong>{completedCredits} / {targetCredits}</strong> ({creditsPercentage}%)
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-black/10">
+                {selectedSemester.name} Credits: <strong>{currentSemesterSGPA.totalCredits}</strong>
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-black/10">
+                {selectedSemester.name} SGPA: <strong>{currentSemesterSGPA.sgpa > 0 ? currentSemesterSGPA.sgpa : 'Awaiting'}</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom Grid: Curriculum Details (Semester, Minor, Elective, Open Elective) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-2 border-t border-black/10">
+            {/* 1. Which Semester */}
+            <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Semester</span>
+              </div>
+              <p className="text-sm font-black text-[#0A0D06] truncate">
+                {selectedSemester.name}
+              </p>
+              <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
+                {currentSemesterSubjects.length} Courses • {currentSemesterSGPA.totalCredits} Credits
+              </p>
             </div>
 
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => navigate('/calendar')}
-                className="w-12 h-12 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
-                title="Academic Calendar"
-              >
-                <Calendar className="w-5 h-5 stroke-[2.5]" />
-              </button>
-              <span className="text-[11px] font-bold text-[#0A0D06]">Calendar</span>
+            {/* 2. Minor */}
+            <div
+              onClick={() => navigate('/minor')}
+              className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10 cursor-pointer group"
+              title="View Minor Details"
+            >
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
+                <Layers className="w-3.5 h-3.5" />
+                <span>Minor Course</span>
+              </div>
+              <p className="text-sm font-black text-[#0A0D06] truncate group-hover:underline">
+                {minorSubjects[0]?.name || minorSubjects[0]?.track || settings.studentProfile?.minorTrack || 'IoT & Sensors'}
+              </p>
+              <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
+                {minorSubjects[0]?.code || 'IOT301'} • {minorSubjects[0]?.credits || 4} Credits
+              </p>
+            </div>
+
+            {/* 3. Professional Elective */}
+            <div
+              onClick={() => navigate('/elective')}
+              className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10 cursor-pointer group"
+              title="View Elective Details"
+            >
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Elective</span>
+              </div>
+              <p className="text-sm font-black text-[#0A0D06] truncate group-hover:underline">
+                {electiveSubjects[0]?.name || settings.studentProfile?.electiveTrack || 'OS Security'}
+              </p>
+              <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
+                {electiveSubjects[0]?.code || 'PE-CS411'} • {electiveSubjects[0]?.credits || 3} Credits
+              </p>
+            </div>
+
+            {/* 4. Open Elective */}
+            <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
+                <Award className="w-3.5 h-3.5" />
+                <span>Open Elective</span>
+              </div>
+              <p className="text-sm font-black text-[#0A0D06] truncate">
+                {settings.studentProfile?.openElective || 'Robotics & Automation'}
+              </p>
+              <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
+                OE Stream • 3 Credits
+              </p>
             </div>
           </div>
         </div>

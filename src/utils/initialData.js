@@ -10,7 +10,10 @@ export const INITIAL_SETTINGS = {
     currentSemester: 'Semester 5',
     studentId: 'SCET-CS-22-045',
     degreeCreditsTarget: 160,
-    regulations: 'Autonomous 2023 Regulation (KTU Scheme)'
+    regulations: 'Autonomous 2023 Regulation (KTU Scheme)',
+    minorTrack: 'IoT & Smart Sensors (IOT301)',
+    electiveTrack: 'OS Security (PE-CS411)',
+    openElective: 'Robotics & Automation (OE301)',
   },
   assessmentScheme: {
     type: 'sum', // 'sum' or 'weighted'
