@@ -321,15 +321,12 @@ export function Dashboard() {
                   </p>
                 </div>
 
-                <div
-                  onClick={() => navigate('/minor')}
-                  className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10 cursor-pointer group"
-                >
+                <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
                   <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
                     <Layers className="w-3.5 h-3.5" />
                     <span>Minor</span>
                   </div>
-                  <p className="text-sm font-black text-[#0A0D06] truncate group-hover:underline">
+                  <p className="text-sm font-black text-[#0A0D06] truncate">
                     {displayMinor}
                   </p>
                   <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
@@ -337,15 +334,12 @@ export function Dashboard() {
                   </p>
                 </div>
 
-                <div
-                  onClick={() => navigate('/elective')}
-                  className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10 cursor-pointer group"
-                >
+                <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
                   <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Elective</span>
                   </div>
-                  <p className="text-sm font-black text-[#0A0D06] truncate group-hover:underline">
+                  <p className="text-sm font-black text-[#0A0D06] truncate">
                     {displayElective}
                   </p>
                   <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">

@@ -7,7 +7,6 @@ import { AppLockScreen } from './components/auth/AppLockScreen';
 import { Layout } from './components/layout/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Semester5 } from './pages/Semester5';
-import { Elective } from './pages/Elective';
 import { AcademicCalendar } from './pages/AcademicCalendar';
 import { Settings } from './pages/Settings';
 
@@ -28,8 +27,6 @@ function AppRoutes() {
           <Route path="semesters" element={<Semester5 />} />
           <Route path="curriculum" element={<Semester5 />} />
           <Route path="calendar" element={<AcademicCalendar />} />
-          <Route path="minor" element={<Navigate to="/" replace />} />
-          <Route path="elective" element={<Elective />} />
           <Route path="performance" element={<AcademicCalendar />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

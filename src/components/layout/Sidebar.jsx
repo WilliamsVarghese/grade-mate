@@ -3,13 +3,9 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   BookOpen,
-  ShieldCheck,
   Calendar,
   Settings,
   GraduationCap,
-  Sparkles,
-  ChevronRight,
-  ArrowUpRight,
   Lock,
 } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
@@ -19,8 +15,6 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
   const { lockApp } = useAppLock();
   const {
     selectedSemester,
-    currentSemesterSubjects,
-    electiveSubjects,
     cumulativeCGPA,
     settings,
     notes = [],
@@ -47,13 +41,6 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
       icon: BookOpen,
       badge: notes.length ? `${notes.length}` : undefined,
       badgeColor: 'bg-white/10 text-white',
-    },
-    {
-      to: '/elective',
-      label: 'Elective – OS Security',
-      icon: ShieldCheck,
-      badge: `${electiveSubjects.length}`,
-      badgeColor: 'bg-[#FFE7D9]/15 text-[#FFA07A]',
     },
     {
       to: '/calendar',
@@ -122,9 +109,6 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
               </div>
             </div>
             <div className="text-right">
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#9AF04F]/15 text-[#9AF04F] font-bold inline-flex items-center gap-0.5">
-                <ArrowUpRight className="w-3 h-3" /> Honours
-              </span>
               <span className="text-[10px] text-slate-500 block mt-1">
                 {cumulativeCGPA.totalCompletedCredits} Credits
               </span>
