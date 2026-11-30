@@ -330,60 +330,65 @@ export function AcademicCalendar() {
       </div>
 
       {/* 1. FIRST: THE CALENDAR */}
-      <Card
-        title="Calendar"
-        subtitle={
-          <div className="flex items-center gap-3 text-xs mt-1">
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-[#9AF04F] shadow-sm" />
-              Exams
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-[#9655F5] shadow-sm" />
-              Assignments
-            </span>
+      <Card padding="p-4 sm:p-6">
+        {/* Responsive Calendar Header: Prevents mobile header clipping */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-4 mb-3 border-b border-slate-100 dark:border-white/[0.06]">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Calendar
+            </h3>
+            <div className="flex items-center gap-3 text-xs mt-1">
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                <span className="w-2 h-2 rounded-full bg-[#9AF04F] shadow-sm" />
+                Exams
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                <span className="w-2 h-2 rounded-full bg-[#9655F5] shadow-sm" />
+                Assignments
+              </span>
+            </div>
           </div>
-        }
-        action={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleToday}
-              className="text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 transition-colors"
-            >
-              Today
-            </button>
-            <div className="flex items-center gap-1 border border-slate-200 dark:border-white/[0.08] rounded-xl p-0.5">
+
+          {/* Month Switcher & Today Controls */}
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+            <div className="flex items-center gap-0.5 sm:gap-1 border border-slate-200 dark:border-white/[0.08] rounded-xl p-0.5 bg-slate-50 dark:bg-white/[0.02]">
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 transition-colors"
+                className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 transition-colors"
                 title="Previous Month"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-bold text-slate-900 dark:text-white px-1.5 sm:px-2 min-w-[95px] sm:min-w-[110px] text-center">
+              <span className="text-xs font-bold text-slate-900 dark:text-white px-2 sm:px-3 min-w-[105px] sm:min-w-[120px] text-center whitespace-nowrap">
                 {monthYearLabel}
               </span>
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 transition-colors"
+                className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 transition-colors"
                 title="Next Month"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
+            <button
+              type="button"
+              onClick={handleToday}
+              className="text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 transition-colors shrink-0"
+            >
+              Today
+            </button>
           </div>
-        }
-      >
-        <div className="space-y-3">
-          {/* Days of week header */}
-          <div className="grid grid-cols-7 text-center">
+        </div>
+
+        <div className="space-y-2 sm:space-y-3">
+          {/* Days of week header: Perfectly centered in each column */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
             {DAYS_OF_WEEK.map((d, idx) => (
               <div
                 key={d}
-                className={`py-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                className={`py-1 text-[11px] font-bold uppercase tracking-wider ${
                   idx === 0 || idx === 6
                     ? 'text-rose-500/80 dark:text-rose-400'
                     : 'text-slate-500 dark:text-slate-400'
@@ -394,7 +399,7 @@ export function AcademicCalendar() {
             ))}
           </div>
 
-          {/* Calendar Day Matrix */}
+          {/* Calendar Day Matrix: Perfectly centered cells */}
           <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {calendarDays.map((cell, idx) => {
               const dayExams = exams.filter((e) => e.date === cell.dateStr);
@@ -404,8 +409,9 @@ export function AcademicCalendar() {
               const hasEvents = dayExams.length > 0 || dayAssignments.length > 0;
 
               return (
-                <div
+                <button
                   key={idx}
+                  type="button"
                   onClick={() => {
                     if (selectedDateStr === cell.dateStr) {
                       setSelectedDateStr(null);
@@ -413,40 +419,38 @@ export function AcademicCalendar() {
                       setSelectedDateStr(cell.dateStr);
                     }
                   }}
-                  className={`min-h-[52px] sm:min-h-[64px] p-1.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`h-11 sm:h-14 rounded-xl sm:rounded-2xl border transition-all cursor-pointer flex flex-col items-center justify-center p-1 relative outline-none ${
                     isSelected
-                      ? 'border-[#9AF04F] bg-[#9AF04F]/10 ring-2 ring-[#9AF04F]/40 shadow-sm'
+                      ? 'border-[#9AF04F] bg-[#9AF04F]/15 ring-2 ring-[#9AF04F]/40 shadow-sm'
                       : isToday
-                      ? 'border-emerald-500/50 bg-emerald-500/5'
+                      ? 'border-[#9AF04F] bg-[#9AF04F]/10'
                       : cell.isCurrentMonth
-                      ? 'border-slate-200 dark:border-white/[0.05] bg-white dark:bg-[#141724] hover:border-slate-300 dark:hover:border-white/[0.15]'
-                      : 'border-transparent bg-slate-50/40 dark:bg-white/[0.01] opacity-40 hover:opacity-70'
+                      ? 'border-slate-200 dark:border-white/[0.06] bg-slate-50/50 dark:bg-[#141724] hover:border-slate-300 dark:hover:border-white/[0.15]'
+                      : 'border-transparent bg-transparent opacity-25 hover:opacity-50'
                   }`}
                 >
                   <span
-                    className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
+                    className={`text-xs sm:text-sm font-bold w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors ${
                       isToday
-                        ? 'bg-[#9AF04F] text-[#0A0D06] font-black'
+                        ? 'bg-[#9AF04F] text-[#0A0D06] font-black shadow-neon-sm'
                         : cell.isCurrentMonth
                         ? 'text-slate-900 dark:text-white'
-                        : 'text-slate-400'
+                        : 'text-slate-500'
                     }`}
                   >
                     {cell.dayNum}
                   </span>
 
-                  {/* Indicator Dots */}
-                  {hasEvents && (
-                    <div className="flex items-center gap-1 mt-1">
-                      {dayExams.length > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-[#9AF04F]" title={`${dayExams.length} Exam(s)`} />
-                      )}
-                      {dayAssignments.length > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-[#9655F5]" title={`${dayAssignments.length} Assignment(s)`} />
-                      )}
-                    </div>
-                  )}
-                </div>
+                  {/* Indicator Dots - Fixed height container so all date numbers align on the same baseline */}
+                  <div className="h-2 flex items-center justify-center gap-1 mt-0.5">
+                    {dayExams.length > 0 && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#9AF04F] shadow-sm shrink-0" title={`${dayExams.length} Exam(s)`} />
+                    )}
+                    {dayAssignments.length > 0 && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#9655F5] shadow-sm shrink-0" title={`${dayAssignments.length} Assignment(s)`} />
+                    )}
+                  </div>
+                </button>
               );
             })}
           </div>
