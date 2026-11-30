@@ -98,25 +98,6 @@ export function Dashboard() {
             Hi, {settings.studentProfile.name} • <span className="text-emerald-600 dark:text-[#9AF04F]">{selectedSemester.name}</span>
           </h1>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="dark"
-            size="sm"
-            icon={Calculator}
-            onClick={() => openCalculator('internal')}
-          >
-            Internal Calc
-          </Button>
-          <Button
-            variant="neon"
-            size="sm"
-            icon={Plus}
-            onClick={() => setAddSubjectModalOpen(true)}
-          >
-            Add Course
-          </Button>
-        </div>
       </div>
 
       {/* 1. HERO CARD: Academic Standing, CGPA, Credits & Curriculum Streams (Semester, Minor, Elective, Open Elective) */}
@@ -162,45 +143,6 @@ export function Dashboard() {
                   Honours Candidate ({cumulativeCGPA.evaluatedSemestersCount} Semesters Evaluated)
                 </span>
               )}
-            </div>
-
-            {/* Quick Transfers / Actions on Hero */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setAddSubjectModalOpen(true)}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
-                  title={`Add Course to ${selectedSemester.name}`}
-                >
-                  <Plus className="w-5 h-5 stroke-[2.5]" />
-                </button>
-                <span className="text-[10px] font-bold text-[#0A0D06]">Add Course</span>
-              </div>
-
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => openCalculator('internal')}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
-                  title="Internal Assessment Calculator"
-                >
-                  <Calculator className="w-5 h-5 stroke-[2.5]" />
-                </button>
-                <span className="text-[10px] font-bold text-[#0A0D06]">Internal Calc</span>
-              </div>
-
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => navigate('/calendar')}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] flex items-center justify-center transition-all shadow-md active:scale-95"
-                  title="Academic Calendar"
-                >
-                  <Calendar className="w-5 h-5 stroke-[2.5]" />
-                </button>
-                <span className="text-[10px] font-bold text-[#0A0D06]">Calendar</span>
-              </div>
             </div>
           </div>
 
