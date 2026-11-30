@@ -110,42 +110,6 @@ export function Dashboard() {
         <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-card-shimmer" />
 
         <div className="relative z-10 space-y-6">
-          {/* Top Row: Academic Standing Badge + Semester Dropdown Selector + Honours Status */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="text-xs font-black uppercase tracking-wider text-[#0A0D06]/80 px-3 py-1 rounded-full bg-black/10">
-                Academic Standing • Cumulative CGPA
-              </span>
-
-              {/* Semester Selector Pill Dropdown */}
-              <div className="relative inline-flex items-center">
-                <select
-                  value={selectedSemesterId}
-                  onChange={(e) => setSelectedSemesterId(e.target.value)}
-                  className="appearance-none bg-black text-[#9AF04F] text-xs font-black px-3.5 py-1.5 pr-8 rounded-full cursor-pointer focus:outline-none shadow-sm hover:bg-black/90 transition-colors"
-                  title="Switch Active Semester"
-                >
-                  {semesters.map((sem) => (
-                    <option key={sem.id} value={sem.id} className="bg-[#121420] text-white font-bold">
-                      {sem.name} {sem.id === selectedSemesterId ? '★ Active' : ''}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#9AF04F] absolute right-3 pointer-events-none stroke-[2.5]" />
-              </div>
-
-              {cumulativeCGPA.isIncomplete ? (
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-900/20 text-amber-900 border border-amber-900/30 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> Data Incomplete: {cumulativeCGPA.missingPriorSemesters.join(', ')} pending
-                </span>
-              ) : (
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-white/40 text-[#0A0D06]">
-                  Honours Candidate ({cumulativeCGPA.evaluatedSemestersCount} Semesters Evaluated)
-                </span>
-              )}
-            </div>
-          </div>
-
           {/* Middle Row: Giant CGPA & Credits Metrics */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
