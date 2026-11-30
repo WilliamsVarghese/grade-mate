@@ -363,7 +363,11 @@ export function Dashboard() {
                     className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] focus:outline-none"
                   >
                     {semesters.map((sem) => (
-                      <option key={sem.id} value={sem.id}>
+                      <option
+                        key={sem.id}
+                        value={sem.id}
+                        className="bg-[#121420] text-white font-bold"
+                      >
                         {sem.name}
                       </option>
                     ))}
