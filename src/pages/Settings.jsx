@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Settings as SettingsIcon,
   User,
@@ -14,13 +13,14 @@ import {
   Laptop,
   Plus,
   Save,
-  LogOut,
+  Lock,
+  Fingerprint,
   KeyRound,
   Sparkles,
 } from 'lucide-react';
 import { useAcademic } from '../context/AcademicContext';
 import { useTheme } from '../context/ThemeContext';
-import { useAuth } from '../context/AuthContext';
+import { useAppLock } from '../context/AppLockContext';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
@@ -30,8 +30,21 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { DEFAULT_GRADE_SCALE } from '../utils/grading';
 
 export function Settings() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const {
+    lockEnabled,
+    setLockEnabled,
+    isDefaultPin,
+    biometricEnabled,
+    biometricSupported,
+    updatePin,
+    lockApp,
+    registerBiometric,
+    removeBiometric,
+  } = useAppLock();
+
+  const [newPin, setNewPin] = useState('');
+  const [pinStatus, setPinStatus] = useState(null);
+  const [bioStatus, setBioStatus] = useState(null);
   const {
     settings,
     updateSettings,
@@ -437,55 +450,173 @@ export function Settings() {
         </div>
       </Card>
 
-      {/* Account & Session Card */}
+      {/* App Security & Lock Card */}
       <Card
-        title="Student Account & Session"
-        subtitle="Manage your GradeMate session and credentials"
+        title="Security & App Lock"
+        subtitle="Protect GradeMate with a 4-digit PIN and Fingerprint / Biometric unlock"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#9AF04F] to-[#9655F5] p-[2px] shrink-0">
-              <div className="w-full h-full rounded-2xl bg-[#0E1017] flex items-center justify-center text-white font-black text-sm">
-                {(user?.name || settings.studentProfile.name).charAt(0)}
+        <div className="space-y-4">
+          {/* Enable/Disable Lock & Lock Now */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#9AF04F]/15 text-[#9AF04F] flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    App Lock Protection
+                  </h4>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    lockEnabled
+                      ? 'bg-[#9AF04F]/15 text-[#9AF04F]'
+                      : 'bg-slate-200 dark:bg-white/10 text-slate-500'
+                  }`}>
+                    {lockEnabled ? 'Enabled' : 'Disabled'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Require 4-digit PIN or Fingerprint when opening the app
+                </p>
               </div>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {user?.name || settings.studentProfile.name}
-                </h4>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9AF04F]/15 text-[#9AF04F] inline-flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#9AF04F] animate-pulse" />
-                  Active Session
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {user?.email || 'alex.morgan@grademate.app'} • {user?.studentId || settings.studentProfile.studentId}
-              </p>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Button
+                variant={lockEnabled ? 'dark' : 'neon'}
+                size="sm"
+                onClick={() => setLockEnabled(!lockEnabled)}
+                className="flex-1 sm:flex-initial"
+              >
+                {lockEnabled ? 'Disable Lock' : 'Enable Lock'}
+              </Button>
+              <Button
+                variant="neon"
+                size="sm"
+                icon={Lock}
+                onClick={lockApp}
+                className="flex-1 sm:flex-initial"
+              >
+                Lock Now
+              </Button>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
-            <Button
-              variant="dark"
-              size="sm"
-              icon={KeyRound}
-              onClick={() => navigate('/login')}
-              className="flex-1 sm:flex-initial"
-            >
-              Switch Account
-            </Button>
-            <Button
-              variant="dangerOutline"
-              size="sm"
-              icon={LogOut}
-              onClick={() => {
-                logout();
-                navigate('/login');
-              }}
-              className="flex-1 sm:flex-initial"
-            >
-              Sign Out
-            </Button>
+
+          {/* Change 4-Digit PIN */}
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-[#9AF04F]" />
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  4-Digit Number PIN
+                </h4>
+              </div>
+              {isDefaultPin && (
+                <span className="text-[11px] font-bold text-amber-400">
+                  Using default PIN (1234)
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={newPin}
+                onChange={(e) => {
+                  setPinStatus(null);
+                  setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4));
+                }}
+                placeholder="Enter new 4-digit PIN"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-[#141724] border border-slate-200 dark:border-white/[0.08] text-sm font-bold text-slate-900 dark:text-white tracking-widest focus:outline-none focus:border-[#9AF04F]"
+              />
+              <Button
+                variant="neon"
+                size="sm"
+                onClick={async () => {
+                  const res = await updatePin(newPin);
+                  if (res.success) {
+                    setNewPin('');
+                    setPinStatus({ ok: true, msg: 'PIN updated & encrypted with SHA-256.' });
+                  } else {
+                    setPinStatus({ ok: false, msg: res.error });
+                  }
+                }}
+              >
+                Save New PIN
+              </Button>
+            </div>
+            {pinStatus && (
+              <p className={`text-xs font-semibold ${pinStatus.ok ? 'text-[#9AF04F]' : 'text-rose-400'}`}>
+                {pinStatus.msg}
+              </p>
+            )}
+          </div>
+
+          {/* Fingerprint / Biometrics */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#9655F5]/15 text-[#C084FC] flex items-center justify-center shrink-0">
+                <Fingerprint className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Fingerprint / Biometric Unlock
+                  </h4>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    biometricEnabled
+                      ? 'bg-[#9AF04F]/15 text-[#9AF04F]'
+                      : 'bg-slate-200 dark:bg-white/10 text-slate-500'
+                  }`}>
+                    {biometricEnabled ? 'Enrolled' : 'Not Set'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {biometricSupported
+                    ? 'Use your device fingerprint or Windows Hello to unlock instantly'
+                    : 'WebAuthn platform biometrics may require HTTPS or a supported device'}
+                </p>
+                {bioStatus && (
+                  <p className={`text-xs font-semibold mt-1 ${bioStatus.ok ? 'text-[#9AF04F]' : 'text-rose-400'}`}>
+                    {bioStatus.msg}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              {biometricEnabled ? (
+                <Button
+                  variant="dangerOutline"
+                  size="sm"
+                  onClick={() => {
+                    removeBiometric();
+                    setBioStatus({ ok: true, msg: 'Fingerprint credential removed.' });
+                  }}
+                  className="flex-1 sm:flex-initial"
+                >
+                  Remove Fingerprint
+                </Button>
+              ) : (
+                <Button
+                  variant="dark"
+                  size="sm"
+                  icon={Fingerprint}
+                  onClick={async () => {
+                    const res = await registerBiometric();
+                    if (res.success) {
+                      setBioStatus({ ok: true, msg: 'Fingerprint / Biometric unlock enrolled!' });
+                    } else {
+                      setBioStatus({ ok: false, msg: res.error });
+                    }
+                  }}
+                  className="flex-1 sm:flex-initial"
+                >
+                  Setup Fingerprint
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </Card>

@@ -10,14 +10,13 @@ import {
   Sparkles,
   ChevronRight,
   ArrowUpRight,
-  LogOut,
+  Lock,
 } from 'lucide-react';
 import { useAcademic } from '../../context/AcademicContext';
-import { useAuth } from '../../context/AuthContext';
+import { useAppLock } from '../../context/AppLockContext';
 
 export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { lockApp } = useAppLock();
   const {
     selectedSemester,
     currentSemesterSubjects,
@@ -28,12 +27,11 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
     exams = [],
   } = useAcademic();
 
-  const handleLogout = (e) => {
+  const handleLock = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (mobileOpen) setMobileOpen(false);
-    logout();
-    navigate('/login');
+    lockApp();
   };
 
   const navItems = [
@@ -195,27 +193,27 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
             >
               <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#9AF04F] to-[#9655F5] p-[2px] shrink-0">
                 <div className="w-full h-full rounded-full bg-[#0E1017] flex items-center justify-center text-white font-bold text-xs">
-                  {(user?.name || settings.studentProfile.name).charAt(0)}
+                  {(settings.studentProfile.name || 'S').charAt(0)}
                 </div>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#9AF04F] transition-colors">
-                  {user?.name || settings.studentProfile.name}
+                  {settings.studentProfile.name}
                 </p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                  {user?.studentId || selectedSemester.name}
+                  {selectedSemester.name}
                 </p>
               </div>
             </NavLink>
 
             <button
               type="button"
-              onClick={handleLogout}
-              className="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-rose-500/10 dark:bg-white/[0.04] dark:hover:bg-rose-500/15 border border-slate-200 dark:border-white/[0.06] hover:border-rose-500/30 text-slate-500 dark:text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 flex items-center justify-center shrink-0 transition-all"
-              title="Sign Out / Switch Account"
-              aria-label="Sign Out"
+              onClick={handleLock}
+              className="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-[#9AF04F]/15 dark:bg-white/[0.04] dark:hover:bg-[#9AF04F]/15 border border-slate-200 dark:border-white/[0.06] hover:border-[#9AF04F]/40 text-slate-500 dark:text-slate-400 hover:text-[#9AF04F] flex items-center justify-center shrink-0 transition-all"
+              title="Lock App"
+              aria-label="Lock App"
             >
-              <LogOut className="w-4 h-4" />
+              <Lock className="w-4 h-4" />
             </button>
           </div>
         </div>
