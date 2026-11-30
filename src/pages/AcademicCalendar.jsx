@@ -467,110 +467,7 @@ export function AcademicCalendar() {
         </div>
       </Card>
 
-      {/* 2. SECOND: SEMESTER EXAM TIME TABLE (With option to add exam dates) */}
-      <Card
-        title="Semester Exam Time Table"
-        subtitle="Manage upcoming internal tests, practicals, and university semester exam dates."
-        action={
-          <Button
-            variant="neon"
-            size="sm"
-            icon={Plus}
-            onClick={() => handleOpenAddExam(selectedDateStr || todayStr)}
-          >
-            Add Exam Date
-          </Button>
-        }
-      >
-        <div className="space-y-3">
-          {displayedExams.length === 0 ? (
-            <div className="p-8 text-center rounded-2xl border border-dashed border-slate-300 dark:border-white/[0.08] text-xs text-slate-500">
-              <CalendarIcon className="w-8 h-8 text-slate-400 mx-auto mb-2 opacity-60" />
-              <p className="font-bold text-slate-900 dark:text-white">No exam dates scheduled {selectedDateStr ? 'for this date' : ''}</p>
-              <p className="text-slate-500 mt-1 mb-3">Click "+ Add Exam Date" to schedule your series tests or final exam.</p>
-              <Button variant="neon" size="xs" icon={Plus} onClick={() => handleOpenAddExam(selectedDateStr || todayStr)}>
-                Add Exam Date
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {displayedExams.map((exam) => (
-                <div
-                  key={exam.id}
-                  className="p-4 rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[#151824] hover:border-[#9AF04F]/40 shadow-sm flex items-start justify-between gap-3 transition-all"
-                >
-                  <div className="flex items-start gap-3 min-w-0">
-                    {/* Date Block */}
-                    <div className="w-12 h-12 rounded-2xl bg-[#9AF04F]/10 border border-[#9AF04F]/20 text-emerald-800 dark:text-[#9AF04F] flex flex-col items-center justify-center shrink-0">
-                      <span className="text-[10px] font-black uppercase leading-none">
-                        {exam.date ? new Date(exam.date + 'T00:00:00').toLocaleString('default', { month: 'short' }) : 'EXAM'}
-                      </span>
-                      <span className="text-base font-black leading-none mt-1 text-slate-900 dark:text-white">
-                        {exam.date ? new Date(exam.date + 'T00:00:00').getDate() : '--'}
-                      </span>
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-[#9AF04F]/15 text-emerald-900 dark:text-[#9AF04F]">
-                          {exam.type || 'Exam'}
-                        </span>
-                      </div>
-
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1" title={exam.subject}>
-                        {exam.subject}
-                      </h4>
-
-                      <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1 flex-wrap">
-                        {exam.time && (
-                          <span className="flex items-center gap-1 font-medium">
-                            <Clock className="w-3 h-3 text-[#9AF04F]" />
-                            {exam.time}
-                          </span>
-                        )}
-                        {exam.venue && (
-                          <span className="flex items-center gap-1 font-medium">
-                            <MapPin className="w-3 h-3 text-slate-400" />
-                            {exam.venue}
-                          </span>
-                        )}
-                      </div>
-
-                      {exam.syllabus && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-1">
-                          Syllabus: {exam.syllabus}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEditExam(exam)}
-                      className="p-1.5 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
-                      title="Edit Exam Date"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteExam(exam.id)}
-                      className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
-                      title="Delete Exam Date"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Card>
-
-      {/* 3. THIRD: ASSIGNMENTS & NOTIFICATIONS (Simple configuration) */}
+      {/* 2. SECOND: ASSIGNMENTS & NOTIFICATIONS (Simple configuration) */}
       <Card
         title="Assignments & Notifications"
         subtitle="Manage upcoming assignments with optional notification alerts."
@@ -678,6 +575,109 @@ export function AcademicCalendar() {
                       onClick={() => handleDeleteAssignment(asg.id)}
                       className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
                       title="Delete Assignment"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* 3. THIRD: SEMESTER EXAM TIME TABLE (With option to add exam dates) */}
+      <Card
+        title="Semester Exam Time Table"
+        subtitle="Manage upcoming internal tests, practicals, and university semester exam dates."
+        action={
+          <Button
+            variant="neon"
+            size="sm"
+            icon={Plus}
+            onClick={() => handleOpenAddExam(selectedDateStr || todayStr)}
+          >
+            Add Exam Date
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          {displayedExams.length === 0 ? (
+            <div className="p-8 text-center rounded-2xl border border-dashed border-slate-300 dark:border-white/[0.08] text-xs text-slate-500">
+              <CalendarIcon className="w-8 h-8 text-slate-400 mx-auto mb-2 opacity-60" />
+              <p className="font-bold text-slate-900 dark:text-white">No exam dates scheduled {selectedDateStr ? 'for this date' : ''}</p>
+              <p className="text-slate-500 mt-1 mb-3">Click "+ Add Exam Date" to schedule your series tests or final exam.</p>
+              <Button variant="neon" size="xs" icon={Plus} onClick={() => handleOpenAddExam(selectedDateStr || todayStr)}>
+                Add Exam Date
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {displayedExams.map((exam) => (
+                <div
+                  key={exam.id}
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[#151824] hover:border-[#9AF04F]/40 shadow-sm flex items-start justify-between gap-3 transition-all"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    {/* Date Block */}
+                    <div className="w-12 h-12 rounded-2xl bg-[#9AF04F]/10 border border-[#9AF04F]/20 text-emerald-800 dark:text-[#9AF04F] flex flex-col items-center justify-center shrink-0">
+                      <span className="text-[10px] font-black uppercase leading-none">
+                        {exam.date ? new Date(exam.date + 'T00:00:00').toLocaleString('default', { month: 'short' }) : 'EXAM'}
+                      </span>
+                      <span className="text-base font-black leading-none mt-1 text-slate-900 dark:text-white">
+                        {exam.date ? new Date(exam.date + 'T00:00:00').getDate() : '--'}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-[#9AF04F]/15 text-emerald-900 dark:text-[#9AF04F]">
+                          {exam.type || 'Exam'}
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1" title={exam.subject}>
+                        {exam.subject}
+                      </h4>
+
+                      <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1 flex-wrap">
+                        {exam.time && (
+                          <span className="flex items-center gap-1 font-medium">
+                            <Clock className="w-3 h-3 text-[#9AF04F]" />
+                            {exam.time}
+                          </span>
+                        )}
+                        {exam.venue && (
+                          <span className="flex items-center gap-1 font-medium">
+                            <MapPin className="w-3 h-3 text-slate-400" />
+                            {exam.venue}
+                          </span>
+                        )}
+                      </div>
+
+                      {exam.syllabus && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-1">
+                          Syllabus: {exam.syllabus}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditExam(exam)}
+                      className="p-1.5 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+                      title="Edit Exam Date"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteExam(exam.id)}
+                      className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                      title="Delete Exam Date"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
