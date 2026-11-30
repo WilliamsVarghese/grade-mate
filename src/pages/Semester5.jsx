@@ -214,28 +214,40 @@ export function Semester5() {
       {/* 1. HEADER WITH SLIDING BUTTON: Notes <-> Passwords */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight min-w-[130px] transition-all duration-300">
             {activeTab === 'notes' ? 'Notes' : 'Passwords'}
           </h1>
 
-          {/* Sliding Button next to Note */}
-          <div className="p-1 bg-slate-200/80 dark:bg-[#121420] border border-slate-300 dark:border-white/[0.08] rounded-2xl flex items-center shadow-inner">
+          {/* Real Sliding Physical Switch Pill */}
+          <div className="p-1 bg-slate-200/90 dark:bg-[#121420] border border-slate-300 dark:border-white/[0.08] rounded-2xl inline-flex items-center shadow-inner relative select-none">
+            {/* The animated sliding neon backdrop */}
+            <div
+              className="absolute top-1 bottom-1 left-1 w-28 sm:w-32 rounded-xl bg-[#9AF04F] shadow-neon-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+              style={{
+                transform: activeTab === 'notes' ? 'translateX(0%)' : 'translateX(100%)',
+              }}
+            />
+
             <button
               type="button"
               onClick={() => setActiveTab('notes')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              className={`relative z-10 w-28 sm:w-32 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 flex items-center justify-center gap-1.5 ${
                 activeTab === 'notes'
-                  ? 'bg-[#9AF04F] text-[#0A0D06] shadow-neon-sm'
+                  ? 'text-[#0A0D06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  activeTab === 'notes' ? 'scale-110' : ''
+                }`}
+              />
               <span>Notes</span>
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-black transition-colors duration-200 ${
                   activeTab === 'notes'
                     ? 'bg-[#0A0D06]/15 text-[#0A0D06]'
-                    : 'bg-slate-300 dark:bg-white/[0.08]'
+                    : 'bg-slate-300 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {notes.length}
@@ -245,19 +257,23 @@ export function Semester5() {
             <button
               type="button"
               onClick={() => setActiveTab('passwords')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+              className={`relative z-10 w-28 sm:w-32 py-1.5 rounded-xl text-xs font-bold transition-colors duration-200 flex items-center justify-center gap-1.5 ${
                 activeTab === 'passwords'
-                  ? 'bg-[#9AF04F] text-[#0A0D06] shadow-neon-sm'
+                  ? 'text-[#0A0D06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Key className="w-3.5 h-3.5" />
+              <Key
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  activeTab === 'passwords' ? 'scale-110' : ''
+                }`}
+              />
               <span>Passwords</span>
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-black transition-colors duration-200 ${
                   activeTab === 'passwords'
                     ? 'bg-[#0A0D06]/15 text-[#0A0D06]'
-                    : 'bg-slate-300 dark:bg-white/[0.08]'
+                    : 'bg-slate-300 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {passwords.length}
@@ -317,146 +333,148 @@ export function Semester5() {
         </div>
       </div>
 
-      {/* 4. CONTENT AREA */}
-      {activeTab === 'notes' ? (
-        /* NOTES VIEW */
-        filteredNotes.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl border border-dashed border-slate-300 dark:border-white/[0.08] max-w-md mx-auto my-8">
-            <FileText className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              {searchTerm ? 'No matching notes found' : 'No notes yet'}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
-              {searchTerm
-                ? 'Try searching with different keywords.'
-                : 'Add your study notes, formulas, quick reminders or coursework points.'}
-            </p>
-            <button
-              type="button"
-              onClick={handleOpenNewNote}
-              className="px-4 py-2 rounded-xl bg-[#9AF04F] text-[#0A0D06] text-xs font-black shadow-neon-sm hover:bg-[#8DE840] transition-colors"
-            >
-              Create Note
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {/* PINNED NOTES SECTION */}
-            {pinnedNotes.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-                  <Pin className="w-3 h-3 text-[#9AF04F] fill-current" />
-                  <span>Pinned ({pinnedNotes.length})</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                  {pinnedNotes.map((note) => (
-                    <KeepNoteCard
-                      key={note.id}
-                      note={note}
-                      onOpen={handleOpenNote}
-                      onTogglePin={togglePinNote}
-                      onDelete={deleteNote}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* OTHER NOTES SECTION */}
-            {otherNotes.length > 0 && (
-              <div className="space-y-3">
-                {pinnedNotes.length > 0 && (
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-                    <span>Others ({otherNotes.length})</span>
+      {/* 4. CONTENT AREA WITH SMOOTH TAB TRANSITION */}
+      <div key={activeTab} className="animate-tab-content">
+        {activeTab === 'notes' ? (
+          /* NOTES VIEW */
+          filteredNotes.length === 0 ? (
+            <div className="p-12 text-center rounded-2xl border border-dashed border-slate-300 dark:border-white/[0.08] max-w-md mx-auto my-8">
+              <FileText className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {searchTerm ? 'No matching notes found' : 'No notes yet'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                {searchTerm
+                  ? 'Try searching with different keywords.'
+                  : 'Add your study notes, formulas, quick reminders or coursework points.'}
+              </p>
+              <button
+                type="button"
+                onClick={handleOpenNewNote}
+                className="px-4 py-2 rounded-xl bg-[#9AF04F] text-[#0A0D06] text-xs font-black shadow-neon-sm hover:bg-[#8DE840] transition-colors"
+              >
+                Create Note
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* PINNED NOTES SECTION */}
+              {pinnedNotes.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+                    <Pin className="w-3 h-3 text-[#9AF04F] fill-current" />
+                    <span>Pinned ({pinnedNotes.length})</span>
                   </div>
-                )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                  {otherNotes.map((note) => (
-                    <KeepNoteCard
-                      key={note.id}
-                      note={note}
-                      onOpen={handleOpenNote}
-                      onTogglePin={togglePinNote}
-                      onDelete={deleteNote}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )
-      ) : (
-        /* PASSWORDS VIEW */
-        filteredPasswords.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl border border-dashed border-slate-300 dark:border-white/[0.08] max-w-md mx-auto my-8">
-            <Lock className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              {searchTerm ? 'No matching passwords found' : 'No saved passwords yet'}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
-              {searchTerm
-                ? 'Try searching with a different service or username.'
-                : 'Securely save usernames and passwords for student portals, college Wi-Fi, and academic tools.'}
-            </p>
-            <button
-              type="button"
-              onClick={handleOpenNewPassword}
-              className="px-4 py-2 rounded-xl bg-[#9AF04F] text-[#0A0D06] text-xs font-black shadow-neon-sm hover:bg-[#8DE840] transition-colors"
-            >
-              Add Password
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {/* PINNED PASSWORDS */}
-            {pinnedPasswords.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-                  <Pin className="w-3 h-3 text-[#9AF04F] fill-current" />
-                  <span>Pinned ({pinnedPasswords.length})</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-                  {pinnedPasswords.map((item) => (
-                    <PasswordCard
-                      key={item.id}
-                      item={item}
-                      onEdit={handleOpenEditPassword}
-                      onDelete={handleDeletePassword}
-                      onTogglePin={handleTogglePinPassword}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* OTHER PASSWORDS */}
-            {otherPasswords.length > 0 && (
-              <div className="space-y-3">
-                {pinnedPasswords.length > 0 && (
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-                    <span>Accounts ({otherPasswords.length})</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                    {pinnedNotes.map((note) => (
+                      <KeepNoteCard
+                        key={note.id}
+                        note={note}
+                        onOpen={handleOpenNote}
+                        onTogglePin={togglePinNote}
+                        onDelete={deleteNote}
+                      />
+                    ))}
                   </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-                  {otherPasswords.map((item) => (
-                    <PasswordCard
-                      key={item.id}
-                      item={item}
-                      onEdit={handleOpenEditPassword}
-                      onDelete={handleDeletePassword}
-                      onTogglePin={handleTogglePinPassword}
-                    />
-                  ))}
                 </div>
-              </div>
-            )}
-          </div>
-        )
-      )}
+              )}
+
+              {/* OTHER NOTES SECTION */}
+              {otherNotes.length > 0 && (
+                <div className="space-y-3">
+                  {pinnedNotes.length > 0 && (
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+                      <span>Others ({otherNotes.length})</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                    {otherNotes.map((note) => (
+                      <KeepNoteCard
+                        key={note.id}
+                        note={note}
+                        onOpen={handleOpenNote}
+                        onTogglePin={togglePinNote}
+                        onDelete={deleteNote}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        ) : (
+          /* PASSWORDS VIEW */
+          filteredPasswords.length === 0 ? (
+            <div className="p-12 text-center rounded-2xl border border-dashed border-slate-300 dark:border-white/[0.08] max-w-md mx-auto my-8">
+              <Lock className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto mb-3" />
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                {searchTerm ? 'No matching passwords found' : 'No saved passwords yet'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
+                {searchTerm
+                  ? 'Try searching with a different service or username.'
+                  : 'Securely save usernames and passwords for student portals, college Wi-Fi, and academic tools.'}
+              </p>
+              <button
+                type="button"
+                onClick={handleOpenNewPassword}
+                className="px-4 py-2 rounded-xl bg-[#9AF04F] text-[#0A0D06] text-xs font-black shadow-neon-sm hover:bg-[#8DE840] transition-colors"
+              >
+                Add Password
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* PINNED PASSWORDS */}
+              {pinnedPasswords.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+                    <Pin className="w-3 h-3 text-[#9AF04F] fill-current" />
+                    <span>Pinned ({pinnedPasswords.length})</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                    {pinnedPasswords.map((item) => (
+                      <PasswordCard
+                        key={item.id}
+                        item={item}
+                        onEdit={handleOpenEditPassword}
+                        onDelete={handleDeletePassword}
+                        onTogglePin={handleTogglePinPassword}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* OTHER PASSWORDS */}
+              {otherPasswords.length > 0 && (
+                <div className="space-y-3">
+                  {pinnedPasswords.length > 0 && (
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+                      <span>Accounts ({otherPasswords.length})</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                    {otherPasswords.map((item) => (
+                      <PasswordCard
+                        key={item.id}
+                        item={item}
+                        onEdit={handleOpenEditPassword}
+                        onDelete={handleDeletePassword}
+                        onTogglePin={handleTogglePinPassword}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        )}
+      </div>
 
       {/* 5. FLOATING "+" BUTTON (Mobile First) */}
       <button
