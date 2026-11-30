@@ -133,9 +133,6 @@ export function Dashboard() {
               <span className="px-3 py-1.5 rounded-xl bg-black/10">
                 {selectedSemester.name} Credits: <strong>{currentSemesterSGPA.totalCredits}</strong>
               </span>
-              <span className="px-3 py-1.5 rounded-xl bg-black/10">
-                {selectedSemester.name} SGPA: <strong>{currentSemesterSGPA.sgpa > 0 ? currentSemesterSGPA.sgpa : 'Awaiting'}</strong>
-              </span>
             </div>
           </div>
 
