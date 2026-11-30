@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { GraduationCap, Fingerprint, Delete, ShieldCheck, Lock } from 'lucide-react';
 import { useAppLock } from '../../context/AppLockContext';
 
@@ -15,39 +15,44 @@ export function AppLockScreen() {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [isShaking, setIsShaking] = useState(false);
-  const [isChecking, setIsChecking] = useState(false);
+  const pinRef = useRef('');
+  const isCheckingRef = useRef(false);
 
   const triggerError = useCallback((msg) => {
     setError(msg);
     setIsShaking(true);
+    pinRef.current = '';
     setPin('');
     setTimeout(() => setIsShaking(false), 450);
   }, []);
 
   const handleDigit = useCallback(
     async (digit) => {
-      if (isChecking || pin.length >= 4) return;
+      if (isCheckingRef.current || pinRef.current.length >= 4) return;
       setError('');
-      const nextPin = pin + digit;
+      const nextPin = pinRef.current + digit;
+      pinRef.current = nextPin;
       setPin(nextPin);
 
       if (nextPin.length === 4) {
-        setIsChecking(true);
+        isCheckingRef.current = true;
         const ok = await verifyPin(nextPin);
-        setIsChecking(false);
+        isCheckingRef.current = false;
         if (!ok) {
           triggerError('Incorrect PIN. Please try again.');
         }
       }
     },
-    [isChecking, pin, verifyPin, triggerError]
+    [verifyPin, triggerError]
   );
 
   const handleBackspace = useCallback(() => {
-    if (isChecking) return;
+    if (isCheckingRef.current) return;
     setError('');
-    setPin((prev) => prev.slice(0, -1));
-  }, [isChecking]);
+    const nextPin = pinRef.current.slice(0, -1);
+    pinRef.current = nextPin;
+    setPin(nextPin);
+  }, []);
 
   const handleFingerprint = useCallback(async () => {
     setError('');
