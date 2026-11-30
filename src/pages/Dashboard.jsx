@@ -306,20 +306,8 @@ export function Dashboard() {
                 </span>
               </div>
 
-              {/* 4-Grid Curriculum Details (Semester, Minor, Elective, Open Elective) */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-2 border-t border-black/10">
-                <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    <span>Semester</span>
-                  </div>
-                  <p className="text-sm font-black text-[#0A0D06] truncate">
-                    {selectedSemester.name}
-                  </p>
-                  <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
-                    {currentSemesterSubjects.length} Courses • {displaySemesterCredits} Credits
-                  </p>
-                </div>
+              {/* 3-Grid Curriculum Details (Minor, Elective, Open Elective) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-black/10">
 
                 <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
                   <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
