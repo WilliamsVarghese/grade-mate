@@ -14,7 +14,6 @@ import {
   GraduationCap,
   Sparkles,
   ShieldCheck,
-  Target,
   Clock,
   Layers,
   ChevronRight,
@@ -24,7 +23,6 @@ import { useAcademic } from '../context/AcademicContext';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
-import { UpcomingExams } from '../components/dashboard/UpcomingExams';
 import { SubjectModal } from '../components/subjects/SubjectModal';
 import { MarksCalculatorModal } from '../components/subjects/MarksCalculatorModal';
 import { calculateAverageCIA } from '../utils/calculations';
@@ -68,9 +66,6 @@ export function Dashboard() {
   };
 
   const { avgCIA, avgCIAPercentage } = calculateAverageCIA(currentSemesterSubjects);
-  const targetCredits = Number(settings.studentProfile.degreeCreditsTarget) || 160;
-  const completedCredits = cumulativeCGPA.totalCompletedCredits || 0;
-  const creditsPercentage = Math.min(100, Math.round((completedCredits / targetCredits) * 100));
 
   // Analytics chart data across all 8 semesters
   const trendData = allSemestersSGPA.map((s) => ({
@@ -387,197 +382,108 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* 4. PERFORMANCE ANALYTICS & ACADEMIC TARGETS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* SPENDING ANALYTICS → ACADEMIC PERFORMANCE ANALYTICS (PURPLE #9655F5 CARD) */}
-        <div className="lg:col-span-2 rounded-3xl bg-gradient-to-br from-[#1C112F] via-[#140D24] to-[#0D0917] border border-[#9655F5]/30 p-6 sm:p-7 shadow-purple-glow flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#C084FC]">
-                    8-Semester Trajectory
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#9655F5]/20 text-[#C084FC] text-[10px] font-bold">
-                    {selectedSemester.name} Highlighted
-                  </span>
-                </div>
-                <h3 className="text-lg font-black text-white mt-0.5">
-                  Academic Performance Curve
-                </h3>
-              </div>
-
-              <div className="text-right">
-                <span className="text-2xl font-black text-[#9AF04F]">
-                  {currentSemesterSGPA.sgpa > 0 ? currentSemesterSGPA.sgpa : '—'}
+      {/* 4. PERFORMANCE ANALYTICS */}
+      <div className="rounded-3xl bg-gradient-to-br from-[#1C112F] via-[#140D24] to-[#0D0917] border border-[#9655F5]/30 p-6 sm:p-7 shadow-purple-glow flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C084FC]">
+                  8-Semester Trajectory
                 </span>
-                <span className="text-xs text-slate-400 block font-semibold">{selectedSemester.shortName} SGPA</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#9655F5]/20 text-[#C084FC] text-[10px] font-bold">
+                  {selectedSemester.name} Highlighted
+                </span>
               </div>
+              <h3 className="text-lg font-black text-white mt-0.5">
+                Academic Performance Curve
+              </h3>
             </div>
 
-            {/* Recharts Performance Area Chart with Purple Gradient & Neon Dot */}
-            <div className="h-56 w-full pt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="purpleFintech" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#9655F5" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#9655F5" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#2B1A48" vertical={false} />
-                  <XAxis dataKey="name" stroke="#A78BFA" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis domain={[6, 10]} stroke="#A78BFA" fontSize={11} tickLine={false} axisLine={false} ticks={[6, 7, 8, 9, 10]} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#160E27',
-                      borderColor: '#9655F5',
-                      borderRadius: '1rem',
-                      color: '#ffffff',
-                      fontSize: '12px',
-                    }}
-                    formatter={(val, name, item) => [`${val || 'Pending'} / 10`, item.payload.fullName]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="sgpa"
-                    stroke="#9655F5"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#purpleFintech)"
-                    activeDot={{ r: 6, fill: '#9AF04F', stroke: '#000000', strokeWidth: 2 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+            <div className="text-right">
+              <span className="text-2xl font-black text-[#9AF04F]">
+                {currentSemesterSGPA.sgpa > 0 ? currentSemesterSGPA.sgpa : '—'}
+              </span>
+              <span className="text-xs text-slate-400 block font-semibold">{selectedSemester.shortName} SGPA</span>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#9655F5]/20 flex items-center justify-between text-xs text-slate-300">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#9AF04F]" /> Cumulative CGPA: <strong className="text-white">{cumulativeCGPA.cgpa > 0 ? cumulativeCGPA.cgpa : '—'}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate('/calendar')}
-              className="text-[#9AF04F] hover:underline font-bold inline-flex items-center gap-1"
-            >
-              Academic Calendar <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+          {/* Recharts Performance Area Chart with Purple Gradient & Neon Dot */}
+          <div className="h-56 w-full pt-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="purpleFintech" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#9655F5" stopOpacity={0.6} />
+                    <stop offset="95%" stopColor="#9655F5" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#2B1A48" vertical={false} />
+                <XAxis dataKey="name" stroke="#A78BFA" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis domain={[6, 10]} stroke="#A78BFA" fontSize={11} tickLine={false} axisLine={false} ticks={[6, 7, 8, 9, 10]} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#160E27',
+                    borderColor: '#9655F5',
+                    borderRadius: '1rem',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                  }}
+                  formatter={(val, name, item) => [`${val || 'Pending'} / 10`, item.payload.fullName]}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="sgpa"
+                  stroke="#9655F5"
+                  strokeWidth={3}
+                  fillOpacity={1}
+                  fill="url(#purpleFintech)"
+                  activeDot={{ r: 6, fill: '#9AF04F', stroke: '#000000', strokeWidth: 2 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        {/* SAVINGS GOALS → ACADEMIC TARGETS */}
-        <div className="rounded-3xl bg-white dark:bg-[#11131B] border border-slate-200 dark:border-white/[0.07] p-6 sm:p-7 flex flex-col justify-between shadow-sm dark:shadow-card-dark">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#9AF04F]/15 text-emerald-800 dark:text-[#9AF04F] flex items-center justify-center">
-                  <Target className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Degree Milestones
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">B.Tech CSE progress</p>
-                </div>
-              </div>
-              <Badge color="neonOutline" size="xs">
-                {selectedSemester.shortName} Term
-              </Badge>
-            </div>
-
-            <div className="space-y-4">
-              {/* Target 1: Degree Credits Completion */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161824] border border-slate-200 dark:border-white/[0.05]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-semibold text-slate-900 dark:text-white">B.Tech Degree Credits</span>
-                  <span className="font-bold text-emerald-600 dark:text-[#9AF04F]">{creditsPercentage}%</span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/[0.08] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[#9AF04F] shadow-neon-sm transition-all duration-500"
-                    style={{ width: `${creditsPercentage}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                  <span>Completed: <strong>{completedCredits}</strong></span>
-                  <span>Target: <strong>{targetCredits} Credits</strong></span>
-                </div>
-              </div>
-
-              {/* Target 2: Honours Distinction CGPA ≥ 9.0 */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161824] border border-slate-200 dark:border-white/[0.05]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-semibold text-slate-900 dark:text-white">Target CGPA (Honours)</span>
-                  <span className="font-bold text-purple-600 dark:text-[#9655F5]">
-                    {cumulativeCGPA.cgpa > 0 ? Math.round((cumulativeCGPA.cgpa / 9.0) * 100) : 0}%
-                  </span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/[0.08] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#9655F5] to-[#9AF04F] shadow-purple-glow transition-all duration-500"
-                    style={{ width: `${Math.min(100, ((cumulativeCGPA.cgpa || 0) / 9.0) * 100)}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                  <span>Current: <strong>{cumulativeCGPA.cgpa > 0 ? cumulativeCGPA.cgpa : '—'}</strong></span>
-                  <span>Goal: <strong>9.00 CGPA</strong></span>
-                </div>
-              </div>
-
-              {/* Target 3: Evaluated Semesters */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161824] border border-slate-200 dark:border-white/[0.05]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-semibold text-slate-900 dark:text-white">Semesters Evaluated</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                    {cumulativeCGPA.evaluatedSemestersCount} / 8 Semesters
-                  </span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/[0.08] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-500"
-                    style={{ width: `${Math.round((cumulativeCGPA.evaluatedSemestersCount / 8) * 100)}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                  <span>Status:</span>
-                  <span className={`font-bold ${cumulativeCGPA.isIncomplete ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                    {cumulativeCGPA.isIncomplete ? 'Previous Semesters Pending' : 'Continuous Record'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="pt-4 border-t border-[#9655F5]/20 flex items-center justify-between text-xs text-slate-300">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#9AF04F]" /> Cumulative CGPA: <strong className="text-white">{cumulativeCGPA.cgpa > 0 ? cumulativeCGPA.cgpa : '—'}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => navigate('/calendar')}
+            className="text-[#9AF04F] hover:underline font-bold inline-flex items-center gap-1"
+          >
+            Academic Calendar <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
       {/* 5. DYNAMIC SUBJECTS LIST FOR ACTIVE SEMESTER */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Active Semester Subjects */}
-        <div className="lg:col-span-2 rounded-3xl bg-white dark:bg-[#11131B] border border-slate-200 dark:border-white/[0.07] p-6 shadow-sm dark:shadow-card-dark">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/[0.06] mb-4">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#9AF04F]" />
-                {selectedSemester.name} Subjects & Marks
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Curriculum courses, internal assessments, and end-sem evaluations
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge color="neonOutline" size="xs">
-                {currentSemesterSubjects.length} Courses
-              </Badge>
-              <button
-                type="button"
-                onClick={() => navigate('/semester-5')}
-                className="text-xs font-bold text-emerald-700 dark:text-[#9AF04F] hover:underline hidden sm:inline"
-              >
-                Manage All →
-              </button>
-            </div>
+      <div className="rounded-3xl bg-white dark:bg-[#11131B] border border-slate-200 dark:border-white/[0.07] p-6 shadow-sm dark:shadow-card-dark">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/[0.06] mb-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#9AF04F]" />
+              {selectedSemester.name} Subjects & Marks
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Curriculum courses, internal assessments, and end-sem evaluations
+            </p>
           </div>
+          <div className="flex items-center gap-2">
+            <Badge color="neonOutline" size="xs">
+              {currentSemesterSubjects.length} Courses
+            </Badge>
+            <button
+              type="button"
+              onClick={() => navigate('/semester-5')}
+              className="text-xs font-bold text-emerald-700 dark:text-[#9AF04F] hover:underline hidden sm:inline"
+            >
+              Manage All →
+            </button>
+          </div>
+        </div>
 
           {currentSemesterSubjects.length === 0 ? (
             <div className="py-12 text-center text-slate-500">
@@ -641,12 +547,6 @@ export function Dashboard() {
             </div>
           )}
         </div>
-
-        {/* Upcoming Examination Schedule */}
-        <div>
-          <UpcomingExams />
-        </div>
-      </div>
 
       {/* Add Subject Modal */}
       <SubjectModal

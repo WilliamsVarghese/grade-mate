@@ -101,9 +101,6 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
                 <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">
                   GradeMate
                 </span>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#9AF04F] text-[#0A0D06]">
-                  PRO
-                </span>
               </div>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Academic Performance

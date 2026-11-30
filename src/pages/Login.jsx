@@ -135,9 +135,6 @@ export function Login() {
               <span className="font-extrabold text-lg tracking-tight text-white">
                 GradeMate
               </span>
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#9AF04F] text-[#0A0D06]">
-                PRO
-              </span>
             </div>
           </div>
         </Link>
