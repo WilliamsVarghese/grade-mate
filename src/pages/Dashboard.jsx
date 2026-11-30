@@ -66,6 +66,9 @@ export function Dashboard() {
   };
 
   const { avgCIA, avgCIAPercentage } = calculateAverageCIA(currentSemesterSubjects);
+  const targetCredits = Number(settings.studentProfile.degreeCreditsTarget) || 160;
+  const completedCredits = cumulativeCGPA.totalCompletedCredits || 0;
+  const creditsPercentage = Math.min(100, Math.round((completedCredits / targetCredits) * 100));
 
   // Analytics chart data across all 8 semesters
   const trendData = allSemestersSGPA.map((s) => ({
