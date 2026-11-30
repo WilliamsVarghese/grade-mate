@@ -25,6 +25,10 @@ export function Header({ onMenuClick, onOpenCalculator, onOpenAddSubject }) {
     location.pathname === '/semester-5' ||
     location.pathname === '/semesters' ||
     location.pathname === '/curriculum';
+  const isSettingsOrCalendarPage =
+    location.pathname === '/settings' ||
+    location.pathname === '/calendar' ||
+    location.pathname === '/performance';
 
   const {
     settings,
@@ -81,7 +85,7 @@ export function Header({ onMenuClick, onOpenCalculator, onOpenAddSubject }) {
           </div>
 
           {/* 1. SEMESTER SELECTOR DROPDOWN (Matches Dark Theme & Neon Green) */}
-          {!isFirstPage && !isNotesPage && (
+          {!isFirstPage && !isNotesPage && !isSettingsOrCalendarPage && (
             <div className="relative" ref={semRef}>
               <button
                 type="button"
