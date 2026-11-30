@@ -1,0 +1,8 @@
+{
+  "appId": "com.grademate.app",
+  "appName": "GradeMate",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
