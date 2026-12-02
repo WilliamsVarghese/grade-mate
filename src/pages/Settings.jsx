@@ -183,8 +183,8 @@ export function Settings() {
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {biometricSupported
-                    ? 'Use your device fingerprint or Windows Hello to unlock instantly'
-                    : 'WebAuthn platform biometrics may require HTTPS or a supported device'}
+                    ? 'Use your device fingerprint or biometrics to unlock instantly'
+                    : 'Enroll a fingerprint in your device settings to enable biometric unlock'}
                 </p>
                 {bioStatus && (
                   <p className={`text-xs font-semibold mt-1 ${bioStatus.ok ? 'text-[#9AF04F]' : 'text-rose-400'}`}>

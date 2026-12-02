@@ -65,7 +65,7 @@ export function AppLockScreen() {
     }
 
     if (!biometricSupported) {
-      setError('Fingerprint / Windows Hello is not available on this device.');
+      setError('Fingerprint / biometric unlock is not available on this device.');
       return;
     }
 

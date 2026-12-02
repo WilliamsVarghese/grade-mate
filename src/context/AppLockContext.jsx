@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 
 const AppLockContext = createContext();
 
@@ -18,7 +20,6 @@ async function hashPin(pin) {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
   }
-  // Fallback deterministic hash for non-subtle contexts
   let hash = 0;
   for (let i = 0; i < input.length; i++) {
     hash = (hash << 5) - hash + input.charCodeAt(i);
@@ -43,6 +44,14 @@ function base64UrlToBuffer(base64url) {
   return bytes.buffer;
 }
 
+function isNativePlatform() {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+}
+
 export function AppLockProvider({ children }) {
   const [lockEnabled, setLockEnabledState] = useState(() => {
     const saved = localStorage.getItem(LOCK_ENABLED_KEY);
@@ -65,7 +74,7 @@ export function AppLockProvider({ children }) {
 
   const [biometricSupported, setBiometricSupported] = useState(false);
 
-  // Ensure a default hashed PIN exists in localStorage
+  // Ensure a default hashed PIN exists and detect native/web biometric availability
   useEffect(() => {
     const initDefaultPin = async () => {
       if (!localStorage.getItem(PIN_HASH_KEY)) {
@@ -77,8 +86,14 @@ export function AppLockProvider({ children }) {
     };
     initDefaultPin();
 
-    // Check WebAuthn platform authenticator availability
-    if (window.PublicKeyCredential && window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+    if (isNativePlatform()) {
+      NativeBiometric.isAvailable({ useFallback: true })
+        .then((res) => setBiometricSupported(!!res?.isAvailable))
+        .catch(() => setBiometricSupported(false));
+    } else if (
+      window.PublicKeyCredential &&
+      window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable
+    ) {
       window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
         .then((available) => setBiometricSupported(available))
         .catch(() => setBiometricSupported(false));
@@ -122,6 +137,37 @@ export function AppLockProvider({ children }) {
   }, []);
 
   const registerBiometric = useCallback(async () => {
+    // Native Android / iOS BiometricPrompt
+    if (isNativePlatform()) {
+      try {
+        const avail = await NativeBiometric.isAvailable({ useFallback: true });
+        if (!avail?.isAvailable) {
+          return {
+            success: false,
+            error:
+              'No fingerprint or biometric lock is enrolled on this phone. Please add a fingerprint in Android Settings first.',
+          };
+        }
+
+        await NativeBiometric.verifyIdentity({
+          reason: 'Verify your fingerprint to enable biometric unlock',
+          title: 'Setup Fingerprint Unlock',
+          subtitle: 'Verify your identity for GradeMate',
+          negativeButtonText: 'Cancel',
+        });
+
+        localStorage.setItem(BIOMETRIC_CRED_KEY, 'native_biometric_enabled');
+        setBiometricCredId('native_biometric_enabled');
+        return { success: true };
+      } catch (err) {
+        return {
+          success: false,
+          error: err?.message || 'Fingerprint setup was cancelled or failed.',
+        };
+      }
+    }
+
+    // Web Browser WebAuthn fallback
     if (!window.PublicKeyCredential) {
       return { success: false, error: 'Biometric authentication is not supported in this browser.' };
     }
@@ -141,8 +187,8 @@ export function AppLockProvider({ children }) {
             displayName: 'GradeMate Student',
           },
           pubKeyCredParams: [
-            { type: 'public-key', alg: -7 }, // ES256
-            { type: 'public-key', alg: -257 }, // RS256
+            { type: 'public-key', alg: -7 },
+            { type: 'public-key', alg: -257 },
           ],
           authenticatorSelection: {
             authenticatorAttachment: 'platform',
@@ -168,6 +214,29 @@ export function AppLockProvider({ children }) {
   }, []);
 
   const unlockWithBiometric = useCallback(async () => {
+    // Native Android / iOS BiometricPrompt
+    if (isNativePlatform()) {
+      if (!biometricCredId) {
+        return { success: false, error: 'Fingerprint is not enabled yet. Setup in Settings or tap again.' };
+      }
+      try {
+        await NativeBiometric.verifyIdentity({
+          reason: 'Unlock GradeMate with your fingerprint',
+          title: 'Unlock GradeMate',
+          subtitle: 'Confirm your fingerprint',
+          negativeButtonText: 'Use PIN',
+        });
+        setIsLocked(false);
+        return { success: true };
+      } catch (err) {
+        return {
+          success: false,
+          error: err?.message || 'Fingerprint verification cancelled or failed.',
+        };
+      }
+    }
+
+    // Web Browser WebAuthn fallback
     if (!biometricCredId || !window.PublicKeyCredential) {
       return { success: false, error: 'Fingerprint is not enrolled on this device yet.' };
     }
