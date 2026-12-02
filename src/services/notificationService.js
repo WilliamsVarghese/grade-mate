@@ -1,8 +1,29 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+
 /**
- * Web Notification Service for GradeMate
- * Handles browser Web Notifications API, permission requests,
- * and audio chime feedback within honest browser constraints.
+ * Unified Notification Service for GradeMate
+ * Supports native Android/iOS via @capacitor/local-notifications
+ * and desktop/mobile browsers via Web Notifications API.
  */
+
+let cachedNativePermission = 'default';
+
+function mapCapacitorPermission(display) {
+  if (display === 'granted') return 'granted';
+  if (display === 'denied') return 'denied';
+  return 'default';
+}
+
+function hashIdToInt(strId) {
+  let hash = 0;
+  const str = String(strId || Date.now());
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash << 5) - hash + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash) % 2147483647 || 1;
+}
 
 // Synthesize a gentle two-tone notification chime using Web Audio API (no external audio files needed)
 export function playNotificationChime() {
@@ -10,7 +31,7 @@ export function playNotificationChime() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     const ctx = new AudioContextClass();
-    
+
     // Tone 1 (High bell)
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
@@ -35,36 +56,89 @@ export function playNotificationChime() {
     osc2.start(ctx.currentTime + 0.12);
     osc2.stop(ctx.currentTime + 0.55);
   } catch (e) {
-    // Audio autoplay might be restrained before user interaction
     console.debug('Notification audio playback skipped:', e);
   }
 }
 
 export const notificationService = {
+  isNative: () => {
+    try {
+      return Capacitor.isNativePlatform();
+    } catch {
+      return false;
+    }
+  },
+
   /**
-   * Check if the browser supports Web Notifications
+   * Check if notifications are supported (Native Capacitor or Web Notifications)
    */
   isSupported: () => {
+    if (notificationService.isNative()) return true;
     return typeof window !== 'undefined' && 'Notification' in window;
   },
 
   /**
-   * Current permission status: 'default' | 'granted' | 'denied' | 'unsupported'
+   * Synchronous permission status: 'default' | 'granted' | 'denied' | 'unsupported'
    */
   getPermission: () => {
+    if (notificationService.isNative()) {
+      return cachedNativePermission;
+    }
     if (!notificationService.isSupported()) return 'unsupported';
     return Notification.permission;
   },
 
   /**
+   * Async permission check (queries Android/iOS OS permission state on native)
+   */
+  checkPermissionAsync: async () => {
+    if (notificationService.isNative()) {
+      try {
+        const res = await LocalNotifications.checkPermissions();
+        cachedNativePermission = mapCapacitorPermission(res?.display);
+        return cachedNativePermission;
+      } catch (err) {
+        console.warn('Failed to check native notification permissions:', err);
+        return cachedNativePermission;
+      }
+    }
+    return notificationService.getPermission();
+  },
+
+  /**
    * Request permission from the student explicitly.
-   * NEVER called automatically on startup.
    */
   requestPermission: async () => {
+    if (notificationService.isNative()) {
+      try {
+        const res = await LocalNotifications.requestPermissions();
+        const mapped = mapCapacitorPermission(res?.display);
+        cachedNativePermission = mapped;
+        return {
+          status: mapped,
+          granted: mapped === 'granted',
+          message:
+            mapped === 'granted'
+              ? 'Android notifications enabled successfully!'
+              : mapped === 'denied'
+              ? 'Notifications were denied. Enable them in Android Settings → Apps → GradeMate → Notifications.'
+              : 'Notification permission prompt was dismissed.',
+        };
+      } catch (err) {
+        console.error('Failed to request native notification permission:', err);
+        return {
+          status: 'error',
+          granted: false,
+          message: 'Could not request Android notification permission.',
+        };
+      }
+    }
+
     if (!notificationService.isSupported()) {
       return {
         status: 'unsupported',
-        message: 'Your current browser does not support the Web Notifications API.',
+        granted: false,
+        message: 'Your current browser does not support notifications.',
       };
     }
 
@@ -75,9 +149,9 @@ export const notificationService = {
         granted: permission === 'granted',
         message:
           permission === 'granted'
-            ? 'Browser notifications enabled successfully!'
+            ? 'Notifications enabled successfully!'
             : permission === 'denied'
-            ? 'Notifications were blocked in your browser settings. To enable them, click the lock/settings icon in your browser address bar.'
+            ? 'Notifications were blocked in your browser settings. To enable them, allow notifications in site settings.'
             : 'Notification permission prompt was dismissed.',
       };
     } catch (err) {
@@ -91,10 +165,26 @@ export const notificationService = {
   },
 
   /**
-   * Send a browser notification if permission is granted, and play chime.
+   * Send an immediate notification (native local notification on Android, Web Notification on browser)
    */
   sendNotification: (title, options = {}) => {
     playNotificationChime();
+
+    if (notificationService.isNative()) {
+      if (cachedNativePermission === 'granted') {
+        LocalNotifications.schedule({
+          notifications: [
+            {
+              id: hashIdToInt(options.tag || Date.now()),
+              title: title || 'GradeMate Reminder',
+              body: options.body || '',
+              schedule: { at: new Date(Date.now() + 150) },
+            },
+          ],
+        }).catch((err) => console.warn('Native notification failed:', err));
+      }
+      return null;
+    }
 
     if (!notificationService.isSupported()) {
       return null;
@@ -129,10 +219,38 @@ export const notificationService = {
   },
 
   /**
-   * Honest explanation statement on frontend browser limitations
+   * Schedule a future native notification on Android/iOS (so it fires even when app is closed)
    */
+  scheduleNotification: async ({ id, title, body, at }) => {
+    if (!notificationService.isNative()) return false;
+    try {
+      const perm = await notificationService.checkPermissionAsync();
+      if (perm !== 'granted') return false;
+      const scheduleDate = at instanceof Date ? at : new Date(at);
+      if (isNaN(scheduleDate.getTime()) || scheduleDate.getTime() <= Date.now()) {
+        return false;
+      }
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: hashIdToInt(id),
+            title: title || 'GradeMate Reminder',
+            body: body || '',
+            schedule: { at: scheduleDate, allowWhileIdle: true },
+          },
+        ],
+      });
+      return true;
+    } catch (err) {
+      console.warn('Failed to schedule native notification:', err);
+      return false;
+    }
+  },
+
   getLimitationDisclaimer: () => ({
     title: 'How Reminders Work in GradeMate',
-    body: 'GradeMate currently operates entirely in your browser using local storage. Scheduled reminders trigger when your browser or this tab remains open. Reliable notifications when your browser or device is shut down require native push services (e.g. Android/iOS app or cloud push worker).',
+    body: notificationService.isNative()
+      ? 'Reminders are scheduled natively on your Android device and will alert you even when GradeMate is in the background.'
+      : 'GradeMate operates locally in your browser. Scheduled reminders trigger when your browser or this tab remains open.',
   }),
 };

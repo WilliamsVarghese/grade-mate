@@ -40,6 +40,9 @@ export function KeepNoteModal({
     if (!isOpen) return;
 
     setPermStatus(notificationService.getPermission());
+    notificationService.checkPermissionAsync().then((status) => {
+      if (status) setPermStatus(status);
+    });
     setPermMessage(null);
 
     if (noteToEdit) {
@@ -73,7 +76,7 @@ export function KeepNoteModal({
     setHasReminder(checked);
 
     if (checked) {
-      const current = notificationService.getPermission();
+      const current = await notificationService.checkPermissionAsync();
       setPermStatus(current);
 
       if (current === 'default') {
@@ -82,7 +85,7 @@ export function KeepNoteModal({
         setPermMessage(res.message);
       } else if (current === 'denied') {
         setPermMessage(
-          'Notifications are blocked in your browser settings. You can still set this reminder for in-app viewing.'
+          'Notifications are blocked. Enable them in your device or browser settings.'
         );
       }
     } else {
@@ -120,17 +123,31 @@ export function KeepNoteModal({
     };
 
     if (hasReminder) {
+      const remDate = reminderDate || todayStr;
+      const remTime = reminderTime || '18:00';
+      const remId = noteToEdit?.reminder?.id || `rem-${Date.now()}`;
+      const remTitle = title.trim() || `${payload.subjectName || 'Study'} Reminder`;
+      const remMessage =
+        content.trim().slice(0, 100) || `Revise notes for ${payload.subjectName || 'your course'}.`;
+
       payload.reminder = {
         ...(noteToEdit?.reminder || {}),
-        id: noteToEdit?.reminder?.id || `rem-${Date.now()}`,
-        date: reminderDate || todayStr,
-        time: reminderTime || '18:00',
-        notificationTitle: title.trim() || `${payload.subjectName || 'Study'} Reminder`,
-        notificationMessage:
-          content.trim().slice(0, 100) || `Revise notes for ${payload.subjectName || 'your course'}.`,
+        id: remId,
+        date: remDate,
+        time: remTime,
+        notificationTitle: remTitle,
+        notificationMessage: remMessage,
         isCompleted: noteToEdit?.reminder?.isCompleted || false,
         notified: false,
       };
+
+      const targetDate = new Date(`${remDate}T${remTime}:00`);
+      notificationService.scheduleNotification({
+        id: remId,
+        title: remTitle,
+        body: remMessage,
+        at: targetDate,
+      });
     } else {
       payload.reminder = null;
     }
@@ -270,18 +287,18 @@ export function KeepNoteModal({
                 {permStatus === 'granted' ? (
                   <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-[#9AF04F] font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Browser notifications enabled</span>
+                    <span>Notifications enabled</span>
                   </div>
                 ) : permStatus === 'denied' ? (
                   <div className="flex items-start gap-1.5 text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 p-2 rounded-xl">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span>
-                      Notifications are blocked in your browser. You can still set this reminder to see it in your notes.
+                      Notifications are blocked. Enable them in your device or browser settings to receive alerts.
                     </span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 pt-1">
-                    <span>Receive desktop notification when due?</span>
+                    <span>Receive notification alert when due?</span>
                     <button
                       type="button"
                       onClick={handleRequestPermission}
