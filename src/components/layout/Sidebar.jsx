@@ -182,7 +182,7 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#9AF04F] transition-colors">
-                  {settings.studentProfile.name}
+                  {settings.studentProfile.name || 'Student'}
                 </p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {selectedSemester.name}

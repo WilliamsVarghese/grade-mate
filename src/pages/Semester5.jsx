@@ -15,41 +15,7 @@ import { KeepNoteModal } from '../components/workspace/KeepNoteModal';
 import { PasswordCard } from '../components/workspace/PasswordCard';
 import { PasswordModal } from '../components/workspace/PasswordModal';
 
-const INITIAL_PASSWORDS = [
-  {
-    id: 'pass-1',
-    title: 'KTU Student Portal',
-    username: 'SCET22CS045',
-    password: 'Ktu@Student#2026',
-    category: 'College Portal',
-    website: 'app.ktu.edu.in',
-    notes: 'Use for exam registration, internal marks view, and hall tickets.',
-    isPinned: true,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'pass-2',
-    title: 'Campus High-Speed WiFi',
-    username: 'scet_wifi_student',
-    password: 'CampusWifi@2026',
-    category: 'WiFi & Network',
-    website: '',
-    notes: "Connect to 'Student-5G'. Re-login every 30 days.",
-    isPinned: false,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'pass-3',
-    title: 'IEEE Student Branch',
-    username: 'alex.morgan@ieee.org',
-    password: 'IeeePro#9914',
-    category: 'Academic & Library',
-    website: 'ieee.org',
-    notes: 'Member ID: 98452104',
-    isPinned: false,
-    updatedAt: new Date().toISOString(),
-  },
-];
+const INITIAL_PASSWORDS = [];
 
 export function Semester5() {
   const {

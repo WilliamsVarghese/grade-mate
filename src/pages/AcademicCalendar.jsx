@@ -24,44 +24,7 @@ import { notificationService } from '../services/notificationService';
 
 const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const INITIAL_ASSIGNMENTS = [
-  {
-    id: 'asg-1',
-    title: 'Assignment 2 – Turing Machines & Complexity',
-    subject: 'Formal Languages & Automata (CS303)',
-    dueDate: '2026-11-24',
-    dueTime: '11:59 PM',
-    hasReminder: true,
-    reminderDate: '2026-11-24',
-    reminderTime: '18:00',
-    isCompleted: false,
-    notes: 'Solve problems 1 through 8 from Module 4 and upload PDF.',
-  },
-  {
-    id: 'asg-2',
-    title: 'Buffer Overflow Vulnerability Audit Report',
-    subject: 'Operating System Security (PE-CS411)',
-    dueDate: '2026-11-29',
-    dueTime: '05:00 PM',
-    hasReminder: true,
-    reminderDate: '2026-11-29',
-    reminderTime: '09:00',
-    isCompleted: false,
-    notes: 'Document exploit demonstration and defensive countermeasures.',
-  },
-  {
-    id: 'asg-3',
-    title: 'Mini Project Phase 1 Architecture Diagram',
-    subject: 'Mini Project (CS333)',
-    dueDate: '2026-12-02',
-    dueTime: '10:00 AM',
-    hasReminder: false,
-    reminderDate: '',
-    reminderTime: '',
-    isCompleted: false,
-    notes: 'Submit system block diagram and database schema.',
-  },
-];
+const INITIAL_ASSIGNMENTS = [];
 
 export function AcademicCalendar() {
   const { exams, addExam, updateExam, deleteExam, allSubjects } = useAcademic();

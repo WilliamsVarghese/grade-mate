@@ -162,37 +162,21 @@ export function KeepNoteModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm overflow-y-auto animate-fadeIn">
       {/* Google Keep style card modal */}
       <div className="relative w-full max-w-xl bg-white dark:bg-[#12141F] border border-slate-200 dark:border-white/[0.12] rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
-        {/* Top Control Bar: Optional Subject Selector, Pin, and Close */}
+        {/* Top Control Bar: Note Title, Pin, and Close */}
         <div className="px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between gap-3 shrink-0 bg-slate-50 dark:bg-[#161826]">
-          {/* Optional Subject Dropdown */}
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
-              Subject:
-            </span>
-            <select
-              value={selectedSubjectId}
-              onChange={(e) => setSelectedSubjectId(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1B1E30] border border-slate-200 dark:border-white/[0.1] text-slate-900 dark:text-white focus:outline-none focus:border-[#9AF04F] truncate max-w-[200px] sm:max-w-[280px]"
-            >
-              <option value="">None (General Note)</option>
-              {allSubjects.map((sub) => (
-                <option key={sub.id} value={sub.id} className="bg-white dark:bg-[#1B1E30] text-slate-900 dark:text-white">
-                  {sub.code ? `${sub.code} • ` : ''}{sub.name} {sub.semesterName ? `(${sub.semesterName})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+          <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            {noteToEdit ? 'Edit Note' : 'New Note'}
+          </span>
 
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Pin Button */}
             <button
               type="button"
               onClick={() => setIsPinned(!isPinned)}
-              className={`p-2 rounded-xl transition-all ${
-                isPinned
+              className={`p-2 rounded-xl transition-all ${isPinned
                   ? 'bg-[#9AF04F] text-[#0A0D06] shadow-neon-sm'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08]'
-              }`}
+                }`}
               title={isPinned ? 'Unpin note' : 'Pin note to top'}
             >
               <Pin className={`w-4 h-4 ${isPinned ? 'fill-current' : ''}`} />

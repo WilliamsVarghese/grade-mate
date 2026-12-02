@@ -69,14 +69,14 @@ export function Dashboard() {
     profile.minorTrack ||
     minorSubjects[0]?.name ||
     minorSubjects[0]?.track ||
-    'IoT & Smart Sensors';
+    'Not set';
 
   const displayElective =
     profile.electiveTrack ||
     electiveSubjects[0]?.name ||
-    'OS Security (PE-CS411)';
+    'Not set';
 
-  const displayOpenElective = profile.openElective || 'Robotics & Automation (OE301)';
+  const displayOpenElective = profile.openElective || 'Not set';
 
   // --- HERO CARD EDIT STATE ---
   const [isEditingCard, setIsEditingCard] = useState(false);
@@ -320,7 +320,11 @@ export function Dashboard() {
                       {displayMinor}
                     </p>
                     <p className="text-[11px] font-medium text-slate-400 mt-0.5">
-                      {minorSubjects[0]?.code || 'IOT301'} • {minorSubjects[0]?.credits || 4} Credits
+                      {minorSubjects[0]?.code
+                        ? `${minorSubjects[0].code} • ${minorSubjects[0].credits} Credits`
+                        : displayMinor === 'Not set'
+                        ? 'Tap Edit Card to add'
+                        : 'Minor Stream'}
                     </p>
                   </div>
 
@@ -333,7 +337,11 @@ export function Dashboard() {
                       {displayElective}
                     </p>
                     <p className="text-[11px] font-medium text-slate-400 mt-0.5">
-                      {electiveSubjects[0]?.code || 'PE-CS411'} • {electiveSubjects[0]?.credits || 3} Credits
+                      {electiveSubjects[0]?.code
+                        ? `${electiveSubjects[0].code} • ${electiveSubjects[0].credits} Credits`
+                        : displayElective === 'Not set'
+                        ? 'Tap Edit Card to add'
+                        : 'Professional Elective'}
                     </p>
                   </div>
 
@@ -346,7 +354,7 @@ export function Dashboard() {
                       {displayOpenElective}
                     </p>
                     <p className="text-[11px] font-medium text-slate-400 mt-0.5">
-                      OE Stream • 3 Credits
+                      {displayOpenElective === 'Not set' ? 'Tap Edit Card to add' : 'Open Elective Stream'}
                     </p>
                   </div>
                 </div>
