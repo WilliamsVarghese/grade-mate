@@ -249,24 +249,26 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* 1. HERO CARD (KEPT & EDITABLE): Current CGPA, Credits, Semester, Minor, Elective, Open Elective */}
-      <div className="relative rounded-3xl bg-[#9AF04F] text-[#0A0D06] p-6 sm:p-8 shadow-neon-glow overflow-hidden transition-all duration-300">
-        {/* Decorative background glows */}
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white/25 blur-2xl pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 -mb-12 w-48 h-48 rounded-full bg-[#84cc16]/40 blur-xl pointer-events-none" />
+      {/* 1. HERO CARD (REFINED OLED DARK + SOFT LIME ACCENTS & SMOOTH ANIMATION) */}
+      <div className="relative rounded-3xl bg-gradient-to-br from-[#131C18] via-[#10141D] to-[#0C0F16] text-white p-5 sm:p-8 border border-[#9AF04F]/25 shadow-[0_14px_40px_-12px_rgba(154,240,79,0.16)] overflow-hidden animate-card-enter">
+        {/* Soft ambient glowing orbs */}
+        <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#9AF04F]/10 blur-3xl pointer-events-none animate-orb-float-1" />
+        <div className="absolute -bottom-16 left-1/4 w-48 h-48 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none animate-orb-float-2" />
+        {/* Subtle sweeping sheen */}
+        <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.04] to-transparent pointer-events-none animate-card-shimmer" />
 
         <div className="relative z-10 space-y-5">
           {/* Card Header with Edit Toggle */}
           <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="text-xs font-black uppercase tracking-wider text-[#0A0D06]/75 block mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                 Current Cumulative CGPA
               </span>
               <div className="flex items-baseline gap-2.5">
-                <span className="text-5xl sm:text-6xl font-black tracking-tight text-[#0A0D06] leading-none">
+                <span className="text-5xl sm:text-6xl font-black tracking-tight text-[#A8F264] leading-none">
                   {displayCgpa}
                 </span>
-                <span className="text-xl sm:text-2xl font-bold text-[#0A0D06]/70">
+                <span className="text-lg sm:text-2xl font-bold text-slate-400">
                   / 10.0 CGPA
                 </span>
               </div>
@@ -276,7 +278,7 @@ export function Dashboard() {
               <button
                 type="button"
                 onClick={openCardEditor}
-                className="px-3.5 py-2 rounded-full bg-[#0A0D06] hover:bg-[#1C2030] text-[#9AF04F] text-xs font-black flex items-center gap-1.5 shadow-md active:scale-95 transition-all shrink-0"
+                className="px-3.5 py-2 rounded-full bg-[#9AF04F]/15 hover:bg-[#9AF04F]/25 border border-[#9AF04F]/30 text-[#A8F264] text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all shrink-0"
                 title="Edit Card Details"
               >
                 <Pencil className="w-3.5 h-3.5" />
@@ -286,7 +288,7 @@ export function Dashboard() {
               <button
                 type="button"
                 onClick={() => setIsEditingCard(false)}
-                className="w-9 h-9 rounded-full bg-[#0A0D06] text-white flex items-center justify-center shadow-md active:scale-95 shrink-0"
+                className="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white flex items-center justify-center active:scale-95 transition-all shrink-0"
                 title="Cancel Editing"
               >
                 <X className="w-4 h-4" />
@@ -294,202 +296,203 @@ export function Dashboard() {
             )}
           </div>
 
-          {!isEditingCard ? (
-            <>
-              {/* Credits Row */}
-              <div className="flex items-center gap-2.5 flex-wrap text-xs font-bold text-[#0A0D06]">
-                <span className="px-3 py-1.5 rounded-xl bg-black/10">
-                  Total Credits: <strong>{completedCredits} / {targetCredits}</strong> ({creditsPercentage}%)
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-black/10">
-                  {selectedSemester.name} Credits: <strong>{displaySemesterCredits}</strong>
-                </span>
+          <div key={isEditingCard ? 'edit' : 'view'} className="animate-tab-content">
+            {!isEditingCard ? (
+              <div className="space-y-4">
+                {/* Credits Row */}
+                <div className="flex items-center gap-2 flex-wrap text-xs font-semibold text-slate-300">
+                  <span className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.08]">
+                    Total Credits: <strong className="text-[#A8F264]">{completedCredits} / {targetCredits}</strong> ({creditsPercentage}%)
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.08]">
+                    {selectedSemester.name} Credits: <strong className="text-white">{displaySemesterCredits}</strong>
+                  </span>
+                </div>
+
+                {/* 3-Grid Curriculum Details (Minor, Elective, Open Elective) */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-white/[0.08]">
+                  <div className="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-[#9AF04F]/30 transition-all active:scale-[0.99]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A8F264] mb-1">
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>Minor</span>
+                    </div>
+                    <p className="text-sm font-bold text-white truncate">
+                      {displayMinor}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+                      {minorSubjects[0]?.code || 'IOT301'} • {minorSubjects[0]?.credits || 4} Credits
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-[#9AF04F]/30 transition-all active:scale-[0.99]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A8F264] mb-1">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Elective</span>
+                    </div>
+                    <p className="text-sm font-bold text-white truncate">
+                      {displayElective}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+                      {electiveSubjects[0]?.code || 'PE-CS411'} • {electiveSubjects[0]?.credits || 3} Credits
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] hover:border-[#9AF04F]/30 transition-all active:scale-[0.99]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A8F264] mb-1">
+                      <Award className="w-3.5 h-3.5" />
+                      <span>Open Elective</span>
+                    </div>
+                    <p className="text-sm font-bold text-white truncate">
+                      {displayOpenElective}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+                      OE Stream • 3 Credits
+                    </p>
+                  </div>
+                </div>
               </div>
-
-              {/* 3-Grid Curriculum Details (Minor, Elective, Open Elective) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-black/10">
-
-                <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>Minor</span>
+            ) : (
+              /* INLINE CARD EDITOR */
+              <form onSubmit={handleSaveCard} className="space-y-3.5 pt-3 border-t border-white/[0.08]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Semester
+                    </label>
+                    <select
+                      value={cardForm.semesterId}
+                      onChange={(e) => setCardForm({ ...cardForm, semesterId: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white focus:outline-none focus:border-[#9AF04F]"
+                    >
+                      {semesters.map((sem) => (
+                        <option
+                          key={sem.id}
+                          value={sem.id}
+                          className="bg-[#121420] text-white font-bold"
+                        >
+                          {sem.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <p className="text-sm font-black text-[#0A0D06] truncate">
-                    {displayMinor}
-                  </p>
-                  <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
-                    {minorSubjects[0]?.code || 'IOT301'} • {minorSubjects[0]?.credits || 4} Credits
-                  </p>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Current CGPA
+                    </label>
+                    <input
+                      type="text"
+                      value={cardForm.customCgpa}
+                      onChange={(e) => setCardForm({ ...cardForm, customCgpa: e.target.value })}
+                      placeholder="e.g. 8.45"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Earned Credits
+                    </label>
+                    <input
+                      type="number"
+                      value={cardForm.customCompletedCredits}
+                      onChange={(e) =>
+                        setCardForm({ ...cardForm, customCompletedCredits: e.target.value })
+                      }
+                      placeholder="e.g. 144"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Target Credits
+                    </label>
+                    <input
+                      type="number"
+                      value={cardForm.degreeCreditsTarget}
+                      onChange={(e) =>
+                        setCardForm({ ...cardForm, degreeCreditsTarget: e.target.value })
+                      }
+                      placeholder="160"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Semester Credits
+                    </label>
+                    <input
+                      type="number"
+                      value={cardForm.customSemesterCredits}
+                      onChange={(e) =>
+                        setCardForm({ ...cardForm, customSemesterCredits: e.target.value })
+                      }
+                      placeholder="e.g. 21"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Minor Course
+                    </label>
+                    <input
+                      type="text"
+                      value={cardForm.minorTrack}
+                      onChange={(e) => setCardForm({ ...cardForm, minorTrack: e.target.value })}
+                      placeholder="Minor course name"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Elective
+                    </label>
+                    <input
+                      type="text"
+                      value={cardForm.electiveTrack}
+                      onChange={(e) => setCardForm({ ...cardForm, electiveTrack: e.target.value })}
+                      placeholder="Professional elective"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                      Open Elective
+                    </label>
+                    <input
+                      type="text"
+                      value={cardForm.openElective}
+                      onChange={(e) => setCardForm({ ...cardForm, openElective: e.target.value })}
+                      placeholder="Open elective"
+                      className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#9AF04F]"
+                    />
+                  </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Elective</span>
-                  </div>
-                  <p className="text-sm font-black text-[#0A0D06] truncate">
-                    {displayElective}
-                  </p>
-                  <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
-                    {electiveSubjects[0]?.code || 'PE-CS411'} • {electiveSubjects[0]?.credits || 3} Credits
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-2xl bg-black/10 hover:bg-black/15 transition-colors border border-black/10">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#0A0D06]/70 mb-1">
-                    <Award className="w-3.5 h-3.5" />
-                    <span>Open Elective</span>
-                  </div>
-                  <p className="text-sm font-black text-[#0A0D06] truncate">
-                    {displayOpenElective}
-                  </p>
-                  <p className="text-[10px] font-bold text-[#0A0D06]/70 mt-0.5">
-                    OE Stream • 3 Credits
-                  </p>
-                </div>
-              </div>
-            </>
-          ) : (
-            /* INLINE CARD EDITOR */
-            <form onSubmit={handleSaveCard} className="space-y-3 pt-2 border-t border-black/15">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Semester
-                  </label>
-                  <select
-                    value={cardForm.semesterId}
-                    onChange={(e) => setCardForm({ ...cardForm, semesterId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] focus:outline-none"
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingCard(false)}
+                    className="px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-bold text-slate-200 transition-colors"
                   >
-                    {semesters.map((sem) => (
-                      <option
-                        key={sem.id}
-                        value={sem.id}
-                        className="bg-[#121420] text-white font-bold"
-                      >
-                        {sem.name}
-                      </option>
-                    ))}
-                  </select>
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-[#9AF04F] hover:bg-[#8CE243] text-[#0A0D06] text-xs font-black flex items-center gap-1.5 shadow-sm transition-colors"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Save Card</span>
+                  </button>
                 </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Current CGPA
-                  </label>
-                  <input
-                    type="text"
-                    value={cardForm.customCgpa}
-                    onChange={(e) => setCardForm({ ...cardForm, customCgpa: e.target.value })}
-                    placeholder="e.g. 8.45"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Earned Credits
-                  </label>
-                  <input
-                    type="number"
-                    value={cardForm.customCompletedCredits}
-                    onChange={(e) =>
-                      setCardForm({ ...cardForm, customCompletedCredits: e.target.value })
-                    }
-                    placeholder="e.g. 144"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Target Credits
-                  </label>
-                  <input
-                    type="number"
-                    value={cardForm.degreeCreditsTarget}
-                    onChange={(e) =>
-                      setCardForm({ ...cardForm, degreeCreditsTarget: e.target.value })
-                    }
-                    placeholder="160"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Semester Credits
-                  </label>
-                  <input
-                    type="number"
-                    value={cardForm.customSemesterCredits}
-                    onChange={(e) =>
-                      setCardForm({ ...cardForm, customSemesterCredits: e.target.value })
-                    }
-                    placeholder="e.g. 21"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Minor Course
-                  </label>
-                  <input
-                    type="text"
-                    value={cardForm.minorTrack}
-                    onChange={(e) => setCardForm({ ...cardForm, minorTrack: e.target.value })}
-                    placeholder="Minor course name"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Elective
-                  </label>
-                  <input
-                    type="text"
-                    value={cardForm.electiveTrack}
-                    onChange={(e) => setCardForm({ ...cardForm, electiveTrack: e.target.value })}
-                    placeholder="Professional elective"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-[#0A0D06]/80 block mb-1">
-                    Open Elective
-                  </label>
-                  <input
-                    type="text"
-                    value={cardForm.openElective}
-                    onChange={(e) => setCardForm({ ...cardForm, openElective: e.target.value })}
-                    placeholder="Open elective"
-                    className="w-full px-3 py-2 rounded-xl bg-black/15 border border-black/20 text-xs font-bold text-[#0A0D06] placeholder:text-[#0A0D06]/50 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsEditingCard(false)}
-                  className="px-4 py-2 rounded-xl bg-black/15 hover:bg-black/25 text-xs font-bold text-[#0A0D06] transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#0A0D06] text-[#9AF04F] text-xs font-black flex items-center gap-1.5 shadow-md hover:bg-[#1C2030] transition-colors"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Save Card</span>
-                </button>
-              </div>
-            </form>
-          )}
+              </form>
+            )}
+          </div>
         </div>
       </div>
 
