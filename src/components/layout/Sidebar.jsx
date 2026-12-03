@@ -78,9 +78,11 @@ export function Sidebar({ mobileOpen = false, setMobileOpen = () => { } }) {
         {/* Brand Header */}
         <div className="h-20 px-6 flex items-center justify-between border-b border-slate-200 dark:border-white/[0.06] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#9AF04F] flex items-center justify-center text-[#0A0D06] shadow-neon-sm">
-              <GraduationCap className="w-5 h-5 stroke-[2.5]" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="GradeMate Logo"
+              className="w-10 h-10 rounded-2xl object-cover shadow-sm border border-white/10"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">

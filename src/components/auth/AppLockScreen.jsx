@@ -105,9 +105,11 @@ export function AppLockScreen() {
       <div className="w-full max-w-sm relative z-10 flex flex-col items-center">
         {/* Brand Header */}
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-11 h-11 rounded-2xl bg-[#9AF04F] text-[#0A0D06] flex items-center justify-center shadow-neon-glow">
-            <GraduationCap className="w-6 h-6 stroke-[2.5]" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="GradeMate Logo"
+            className="w-11 h-11 rounded-2xl object-cover shadow-md border border-white/10"
+          />
           <div>
             <span className="text-xl font-black tracking-tight text-white">GradeMate</span>
             <div className="flex items-center gap-1 text-[10px] font-bold text-[#9AF04F] uppercase tracking-wider">

@@ -76,9 +76,11 @@ export function Header({ onMenuClick, onOpenCalculator, onOpenAddSubject }) {
 
           {/* Mobile title */}
           <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="w-9 h-9 rounded-xl bg-[#9AF04F] flex items-center justify-center text-[#0A0D06] shadow-neon-sm font-bold">
-              <GraduationCap className="w-5 h-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="GradeMate Logo"
+              className="w-9 h-9 rounded-xl object-cover shadow-sm border border-white/10"
+            />
             <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
               GradeMate
             </span>
