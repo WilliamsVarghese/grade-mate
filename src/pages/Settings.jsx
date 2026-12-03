@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import {
-  RotateCcw,
-  Trash2,
   Sun,
   Moon,
   Laptop,
@@ -9,12 +7,10 @@ import {
   Fingerprint,
   KeyRound,
 } from 'lucide-react';
-import { useAcademic } from '../context/AcademicContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAppLock } from '../context/AppLockContext';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
-import { ConfirmDialog } from '../components/common/ConfirmDialog';
 
 export function Settings() {
   const {
@@ -29,14 +25,11 @@ export function Settings() {
     removeBiometric,
   } = useAppLock();
 
-  const { resetToDefaults, clearAllData } = useAcademic();
   const { theme, setTheme } = useTheme();
 
   const [newPin, setNewPin] = useState('');
   const [pinStatus, setPinStatus] = useState(null);
   const [bioStatus, setBioStatus] = useState(null);
-  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
-  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -291,64 +284,6 @@ export function Settings() {
           </button>
         </div>
       </Card>
-
-      {/* 3. Danger Zone */}
-      <Card
-        title="Danger Zone"
-        subtitle="Reset demo records or purge all application data from local storage"
-        className="border-rose-500/20"
-      >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-rose-500/5 border border-rose-500/20">
-          <div>
-            <h4 className="text-sm font-bold text-rose-300">
-              Reset or Purge Academic Storage
-            </h4>
-            <p className="text-xs text-rose-300/70 mt-0.5 max-w-xl">
-              You can restore the default demonstration data at any time or completely purge all stored subjects, exams, and settings.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="dark"
-              size="sm"
-              icon={RotateCcw}
-              onClick={() => setResetConfirmOpen(true)}
-            >
-              Reset Demo
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              icon={Trash2}
-              onClick={() => setClearConfirmOpen(true)}
-            >
-              Clear All Data
-            </Button>
-          </div>
-        </div>
-      </Card>
-
-      {/* Confirm Reset Dialog */}
-      <ConfirmDialog
-        isOpen={resetConfirmOpen}
-        onClose={() => setResetConfirmOpen(false)}
-        onConfirm={resetToDefaults}
-        title="Reset to Sample Data"
-        message="Are you sure you want to restore the default sample curriculum data? This will overwrite your current courses and exam schedules with initial demo records."
-        confirmText="Reset to Sample"
-        variant="neon"
-      />
-
-      {/* Confirm Clear All Dialog */}
-      <ConfirmDialog
-        isOpen={clearConfirmOpen}
-        onClose={() => setClearConfirmOpen(false)}
-        onConfirm={clearAllData}
-        title="Clear All Application Data"
-        message="Are you sure you want to wipe all local data? All subjects, marks, past semesters, exams, and settings will be permanently erased from your browser storage."
-        confirmText="Yes, Purge Everything"
-        variant="danger"
-      />
     </div>
   );
 }
