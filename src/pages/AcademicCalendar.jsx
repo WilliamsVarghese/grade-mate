@@ -229,9 +229,20 @@ export function AcademicCalendar() {
     e.preventDefault();
     if (!assignmentForm.title.trim()) return;
 
+    const targetId = editingAssignment ? editingAssignment.id : 'asg-' + Date.now();
+
     if (assignmentForm.hasReminder) {
-      if (notificationService.getPermission() === 'default') {
+      const currentPerm = await notificationService.checkPermissionAsync();
+      if (currentPerm === 'default') {
         await notificationService.requestPermission();
+      }
+      if (assignmentForm.reminderDate && assignmentForm.reminderTime) {
+        notificationService.scheduleNotification({
+          id: targetId,
+          title: `Assignment Reminder: ${assignmentForm.title.trim()}`,
+          body: `${assignmentForm.subject || 'Academic Task'} • Due ${assignmentForm.dueDate}`,
+          at: new Date(`${assignmentForm.reminderDate}T${assignmentForm.reminderTime}:00`),
+        });
       }
     }
 
@@ -242,7 +253,7 @@ export function AcademicCalendar() {
     } else {
       const newAsg = {
         ...assignmentForm,
-        id: 'asg-' + Date.now(),
+        id: targetId,
         isCompleted: false,
         notified: false,
       };
