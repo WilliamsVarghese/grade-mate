@@ -21,6 +21,7 @@ import {
   Globe,
   FileText,
   ExternalLink,
+  Copy,
   Sparkles,
   CheckCircle2,
 } from 'lucide-react';
@@ -192,6 +193,31 @@ export function Dashboard() {
     if (!url) return '';
     if (/^https?:\/\//i.test(url)) return url;
     return `https://${url}`;
+  };
+
+  const [activeSocialLink, setActiveSocialLink] = useState(null);
+  const [copiedSocialLink, setCopiedSocialLink] = useState(false);
+
+  const handleCopySocialLink = async (url) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const el = document.createElement('textarea');
+        el.value = url;
+        el.setAttribute('readonly', '');
+        el.style.position = 'absolute';
+        el.style.left = '-9999px';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      }
+      setCopiedSocialLink(true);
+      setTimeout(() => setCopiedSocialLink(false), 2000);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
   };
 
   const skillList = (bioForm.skills || '')
@@ -625,12 +651,14 @@ export function Dashboard() {
                   const IconComp = link.icon;
                   const hasVal = !!link.value;
                   return hasVal ? (
-                    <a
+                    <button
                       key={link.key}
-                      href={formatExternalUrl(link.value)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#151824] border border-slate-200 dark:border-white/[0.08] hover:border-[#9AF04F]/50 flex items-center justify-between gap-3 transition-all group"
+                      type="button"
+                      onClick={() => {
+                        setCopiedSocialLink(false);
+                        setActiveSocialLink(link);
+                      }}
+                      className="w-full text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-[#151824] border border-slate-200 dark:border-white/[0.08] hover:border-[#9AF04F]/50 flex items-center justify-between gap-3 transition-all group active:scale-[0.99]"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${link.color}`}>
@@ -646,27 +674,23 @@ export function Dashboard() {
                         </div>
                       </div>
                       <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#9AF04F] shrink-0" />
-                    </a>
+                    </button>
                   ) : (
                     <div
                       key={link.key}
-                      onClick={() => setIsEditingBio(true)}
-                      className="p-3.5 rounded-2xl bg-slate-50/50 dark:bg-[#151824]/50 border border-dashed border-slate-200 dark:border-white/[0.08] hover:border-[#9AF04F]/40 flex items-center justify-between gap-3 cursor-pointer transition-all"
+                      className="p-3.5 rounded-2xl bg-slate-50/50 dark:bg-[#151824]/50 border border-slate-200 dark:border-white/[0.06] flex items-center gap-3"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 opacity-60 ${link.color}`}>
-                          <IconComp className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                            {link.label}
-                          </p>
-                          <p className="text-[11px] text-slate-400">
-                            Click to add {link.label} link
-                          </p>
-                        </div>
+                      <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 opacity-60 ${link.color}`}>
+                        <IconComp className="w-4 h-4" />
                       </div>
-                      <Pencil className="w-3.5 h-3.5 text-slate-400" />
+                      <div>
+                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                          {link.label}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Not added yet
+                        </p>
+                      </div>
                     </div>
                   );
                 })}
@@ -873,6 +897,69 @@ export function Dashboard() {
           </form>
         )}
       </div>
+
+      {/* Social Link Action Popup: Copy Link or Open */}
+      {activeSocialLink && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setActiveSocialLink(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-[#12141F] border border-white/[0.12] p-5 shadow-2xl space-y-4 animate-tab-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${activeSocialLink.color}`}>
+                  <activeSocialLink.icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-black text-white">{activeSocialLink.label}</h3>
+                  <p className="text-xs text-slate-400 truncate">{activeSocialLink.value}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSocialLink(null)}
+                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-400 hover:text-white flex items-center justify-center shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleCopySocialLink(activeSocialLink.value)}
+                className="py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-xs font-bold text-white flex items-center justify-center gap-2 transition-all active:scale-95"
+              >
+                {copiedSocialLink ? (
+                  <>
+                    <Check className="w-4 h-4 text-[#9AF04F]" />
+                    <span className="text-[#9AF04F]">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy Link</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={formatExternalUrl(activeSocialLink.value)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setActiveSocialLink(null)}
+                className="py-2.5 px-4 rounded-xl bg-[#9AF04F] hover:bg-[#8CE243] text-[#0A0D06] text-xs font-black flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Open Link</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
