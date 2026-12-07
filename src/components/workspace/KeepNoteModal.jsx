@@ -18,11 +18,10 @@ export function KeepNoteModal({
   onSave,
   onDelete,
   noteToEdit = null,
-  allSubjects = [],
 }) {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [selectedSubjectId, setSelectedSubjectId] = useState('');
+  const [subjectName, setSubjectName] = useState('');
   const [isPinned, setIsPinned] = useState(false);
 
   // Optional Reminder states
@@ -48,7 +47,7 @@ export function KeepNoteModal({
     if (noteToEdit) {
       setTitle(noteToEdit.title || '');
       setContent(noteToEdit.content || '');
-      setSelectedSubjectId(noteToEdit.subjectId || '');
+      setSubjectName(noteToEdit.subjectName || '');
       setIsPinned(!!noteToEdit.isPinned);
 
       if (noteToEdit.hasReminder && noteToEdit.reminder) {
@@ -63,7 +62,7 @@ export function KeepNoteModal({
     } else {
       setTitle('');
       setContent('');
-      setSelectedSubjectId('');
+      setSubjectName('');
       setIsPinned(false);
       setHasReminder(false);
       setReminderDate(todayStr);
@@ -106,17 +105,15 @@ export function KeepNoteModal({
       return;
     }
 
-    const matchedSubject = allSubjects.find((s) => s.id === selectedSubjectId);
-
     const payload = {
       ...(noteToEdit || {}),
       id: noteToEdit?.id || `note-${Date.now()}`,
       title: title.trim(),
       content: content.trim(),
-      subjectId: matchedSubject?.id || (selectedSubjectId ? selectedSubjectId : null),
-      subjectName: matchedSubject?.name || noteToEdit?.subjectName || '',
-      subjectCode: matchedSubject?.code || noteToEdit?.subjectCode || '',
-      semesterId: matchedSubject?.semesterId || noteToEdit?.semesterId || 'sem-5',
+      subjectId: null,
+      subjectName: subjectName.trim(),
+      subjectCode: '',
+      semesterId: noteToEdit?.semesterId || 'sem-5',
       isPinned,
       hasReminder,
       updatedAt: new Date().toISOString(),
@@ -162,11 +159,15 @@ export function KeepNoteModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm overflow-y-auto animate-fadeIn">
       {/* Google Keep style card modal */}
       <div className="relative w-full max-w-xl bg-white dark:bg-[#12141F] border border-slate-200 dark:border-white/[0.12] rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
-        {/* Top Control Bar: Note Title, Pin, and Close */}
+        {/* Top Control Bar: Free-text Subject Name, Pin, and Close */}
         <div className="px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between gap-3 shrink-0 bg-slate-50 dark:bg-[#161826]">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {noteToEdit ? 'Edit Note' : 'New Note'}
-          </span>
+          <input
+            type="text"
+            value={subjectName}
+            onChange={(e) => setSubjectName(e.target.value)}
+            placeholder="Subject name (optional)"
+            className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-[#1B1E30] border border-slate-200 dark:border-white/[0.1] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#9AF04F] w-full max-w-[230px]"
+          />
 
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Pin Button */}

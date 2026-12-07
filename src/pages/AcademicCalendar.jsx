@@ -27,7 +27,7 @@ const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const INITIAL_ASSIGNMENTS = [];
 
 export function AcademicCalendar() {
-  const { exams, addExam, updateExam, deleteExam, allSubjects } = useAcademic();
+  const { exams, addExam, updateExam, deleteExam } = useAcademic();
 
   // 1. Calendar View Month & Selected Date
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -159,11 +159,11 @@ export function AcademicCalendar() {
   const handleOpenAddExam = (prefilledDate = null) => {
     setEditingExam(null);
     setExamForm({
-      subject: allSubjects[0]?.name ? `${allSubjects[0].name} (${allSubjects[0].code})` : '',
+      subject: '',
       type: 'Series Test 1',
       date: prefilledDate || selectedDateStr || todayStr,
-      time: '10:00 AM - 12:00 PM',
-      venue: 'Exam Hall B-204',
+      time: '',
+      venue: '',
       syllabus: '',
     });
     setExamModalOpen(true);
@@ -199,7 +199,7 @@ export function AcademicCalendar() {
     setEditingAssignment(null);
     setAssignmentForm({
       title: '',
-      subject: allSubjects[0]?.name ? `${allSubjects[0].name} (${allSubjects[0].code})` : '',
+      subject: '',
       dueDate: prefilledDate || selectedDateStr || todayStr,
       dueTime: '11:59 PM',
       hasReminder: false,
@@ -676,25 +676,13 @@ export function AcademicCalendar() {
         maxWidth="max-w-lg"
       >
         <form onSubmit={handleSaveExam} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Subject / Course <span className="text-[#9AF04F]">*</span>
-            </label>
-            <input
-              type="text"
-              list="exam-subjects-list"
-              value={examForm.subject}
-              onChange={(e) => setExamForm({ ...examForm, subject: e.target.value })}
-              placeholder="e.g. Machine Learning (CS305)"
-              className="block w-full rounded-2xl border border-slate-300 dark:border-white/[0.08] text-sm py-2.5 px-4 bg-slate-50 dark:bg-[#151824] text-slate-900 dark:text-white outline-none focus:border-[#9AF04F]"
-              required
-            />
-            <datalist id="exam-subjects-list">
-              {allSubjects.map((s) => (
-                <option key={s.id} value={`${s.name} (${s.code || 'CS'})`} />
-              ))}
-            </datalist>
-          </div>
+          <Input
+            label="Subject Name"
+            placeholder="Enter subject name"
+            value={examForm.subject}
+            onChange={(e) => setExamForm({ ...examForm, subject: e.target.value })}
+            required
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -779,23 +767,12 @@ export function AcademicCalendar() {
             required
           />
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Subject / Course
-            </label>
-            <select
-              value={assignmentForm.subject}
-              onChange={(e) => setAssignmentForm({ ...assignmentForm, subject: e.target.value })}
-              className="block w-full rounded-2xl border border-slate-300 dark:border-white/[0.08] text-sm py-2.5 px-4 bg-slate-50 dark:bg-[#151824] text-slate-900 dark:text-white outline-none focus:border-[#9AF04F]"
-            >
-              <option value="">General Assignment</option>
-              {allSubjects.map((s) => (
-                <option key={s.id} value={`${s.name} (${s.code || 'CS'})`}>
-                  {s.name} ({s.code || 'CS'})
-                </option>
-              ))}
-            </select>
-          </div>
+          <Input
+            label="Subject Name (Optional)"
+            placeholder="Enter subject name"
+            value={assignmentForm.subject}
+            onChange={(e) => setAssignmentForm({ ...assignmentForm, subject: e.target.value })}
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input

@@ -35,10 +35,7 @@ export function Dashboard() {
     selectedSemesterId,
     selectedSemester,
     setSelectedSemesterId,
-    currentSemesterSubjects,
     currentSemesterSGPA,
-    minorSubjects,
-    electiveSubjects,
     cumulativeCGPA,
     settings,
     updateSettings,
@@ -66,17 +63,8 @@ export function Dashboard() {
       ? profile.customSemesterCredits
       : currentSemesterSGPA.totalCredits;
 
-  const displayMinor =
-    profile.minorTrack ||
-    minorSubjects[0]?.name ||
-    minorSubjects[0]?.track ||
-    'Not set';
-
-  const displayElective =
-    profile.electiveTrack ||
-    electiveSubjects[0]?.name ||
-    'Not set';
-
+  const displayMinor = profile.minorTrack || 'Not set';
+  const displayElective = profile.electiveTrack || 'Not set';
   const displayOpenElective = profile.openElective || 'Not set';
 
   // --- HERO CARD EDIT STATE ---
@@ -346,11 +334,7 @@ export function Dashboard() {
                       {displayMinor}
                     </p>
                     <p className="text-[11px] font-medium text-slate-400 mt-0.5">
-                      {minorSubjects[0]?.code
-                        ? `${minorSubjects[0].code} • ${minorSubjects[0].credits} Credits`
-                        : displayMinor === 'Not set'
-                        ? 'Tap Edit Card to add'
-                        : 'Minor Stream'}
+                      {displayMinor === 'Not set' ? 'Tap Edit Card to add' : 'Minor Stream'}
                     </p>
                   </div>
 
@@ -363,11 +347,7 @@ export function Dashboard() {
                       {displayElective}
                     </p>
                     <p className="text-[11px] font-medium text-slate-400 mt-0.5">
-                      {electiveSubjects[0]?.code
-                        ? `${electiveSubjects[0].code} • ${electiveSubjects[0].credits} Credits`
-                        : displayElective === 'Not set'
-                        ? 'Tap Edit Card to add'
-                        : 'Professional Elective'}
+                      {displayElective === 'Not set' ? 'Tap Edit Card to add' : 'Professional Elective'}
                     </p>
                   </div>
 

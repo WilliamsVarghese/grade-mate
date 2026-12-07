@@ -20,7 +20,6 @@ const INITIAL_PASSWORDS = [];
 export function Semester5() {
   const {
     notes,
-    allSubjects,
     addNote,
     updateNote,
     deleteNote,
@@ -459,7 +458,6 @@ export function Semester5() {
         onSave={handleSaveNote}
         onDelete={deleteNote}
         noteToEdit={editingNote}
-        allSubjects={allSubjects}
       />
 
       {/* 7. PASSWORD MODAL */}
